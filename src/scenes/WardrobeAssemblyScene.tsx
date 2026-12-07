@@ -16,20 +16,25 @@ export function WardrobeAssemblyScene({
     doorOpen: 0,
     explosion: 0,
     spin: 0,
+    active: false,
   });
 
   useFrame(() => {
     const env = envelopeRef.current;
     if (!groupRef.current) return;
-    groupRef.current.visible = env.weight > 0.005;
-    if (!groupRef.current.visible) return;
+    const vis = env.weight > 0.005;
+    groupRef.current.visible = vis;
+    stateRef.current.active = vis;
+    if (!vis) return;
 
     const p = env.localProgress;
-    stateRef.current.assembly = rangeProgress(p, 0.02, 0.72);
-    // Doors open cleanly from 0.70 to 0.92
-    stateRef.current.doorOpen = rangeProgress(p, 0.70, 0.92);
+    groupRef.current.scale.setScalar(Math.max(0.001, env.scale));
+    groupRef.current.position.y = env.stageDriftY * 0.55;
+
+    stateRef.current.assembly = rangeProgress(p, 0.04, 0.66);
+    stateRef.current.doorOpen = rangeProgress(p, 0.64, 0.82);
     stateRef.current.explosion = env.exitExplosion;
-    stateRef.current.spin = 0.25 - rangeProgress(p, 0.4, 0.95) * 0.35;
+    stateRef.current.spin = 0.25 - rangeProgress(p, 0.35, 0.92) * 0.35;
   });
 
   return (

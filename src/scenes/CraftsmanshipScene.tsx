@@ -4,25 +4,17 @@ import * as THREE from 'three';
 import { TimberLog } from '../models/TimberLog';
 import { getBeveledTimberGeometry, getTaperedLegGeometry } from '../models/BeveledWoodGeometry';
 import { useWoodMaterial } from '../materials/WoodMaterial';
-import { timelineState } from '../animations/scrollController';
-import { easeOutCubic, lerp } from '../animations/assemblyTimeline';
+import { clamp01, easeInOutCubic, easeOutCubic, lerp, rangeProgress } from '../animations/assemblyTimeline';
 import type { SceneWeightEnvelope } from '../animations/transformationTimeline';
 
 /**
- * Scene 09 — 6 Conceptual Stages of Craftsmanship:
- * 1. Timber selection (raw log focus)
- * 2. Cutting & preparation (cant splitting into planks)
- * 3. Shaping (chamfered & tapered profile reveal)
- * 4. Assembly (mortise & tenon close-up joinery)
- * 5. Finishing (satin sheen rotation under rim light)
- * 6. Finished product vignette
+ * Scene 09 — 6 Conceptual Stages of Craftsmanship (100% deterministically driven by scroll progress):
+ * 0. Timber Selection -> 1. Cutting & Prep -> 2. Shaping -> 3. Joinery Slide -> 4. Finishing -> 5. Bench Joinery
  */
 export function CraftsmanshipScene({
   envelopeRef,
-  reducedMotion,
 }: {
   envelopeRef: React.MutableRefObject<SceneWeightEnvelope>;
-  reducedMotion: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
   const stageRefs = useRef<(THREE.Group | null)[]>([]);
@@ -42,95 +34,98 @@ export function CraftsmanshipScene({
     []
   );
 
-  useFrame(({ clock }, delta) => {
+  useFrame(() => {
     const env = envelopeRef.current;
     if (!rootRef.current) return;
     rootRef.current.visible = env.weight > 0.005;
     if (!rootRef.current.visible) return;
 
-    const activeStage = timelineState.craftsmanshipStage;
-    const t = reducedMotion ? 0 : clock.getElapsedTime();
-    const smooth = Math.min(1, delta * 5.5);
+    const p = env.localProgress;
+    const envelopeScale = Math.max(0.001, env.scale);
+    rootRef.current.scale.setScalar(envelopeScale);
+    rootRef.current.position.y = 0.15 + env.stageDriftY * 0.45;
+
+    // 6 stages across p in [0.06..0.90]
+    const scaledP = rangeProgress(p, 0.06, 0.9) * 6;
 
     stageRefs.current.forEach((grp, idx) => {
       if (!grp) return;
-      const isActive = idx === activeStage;
-      const targetScale = isActive ? 1 : 0.001;
-      const nextScale = lerp(grp.scale.x, targetScale, smooth);
-      grp.scale.setScalar(Math.max(0.001, nextScale));
-      grp.visible = nextScale > 0.02;
 
-      if (grp.visible) {
-        grp.rotation.y = Math.sin(t * 0.5 + idx) * 0.38;
-        grp.rotation.x = 0.15 + Math.cos(t * 0.4) * 0.06;
+      let s = 0;
+      if (idx === 0 && scaledP <= 0.5) {
+        s = 1;
+      } else if (idx === 5 && scaledP >= 5.5) {
+        s = 1;
+      } else {
+        const dist = Math.abs(scaledP - (idx + 0.5));
+        s = easeOutCubic(clamp01(1 - Math.max(0, dist - 0.36) / 0.24));
+      }
 
-        // Stage 4 Assembly: subtle sliding joint demo
-        if (idx === 3) {
-          const slide = easeOutCubic((Math.sin(t * 1.4) + 1) * 0.5);
-          const child = grp.children[1];
-          if (child) child.position.x = lerp(-0.55, 0, slide);
-        }
+      grp.scale.setScalar(Math.max(0.001, s));
+      grp.visible = s > 0.015;
+      if (!grp.visible) return;
+
+      const stageLocal = clamp01(scaledP - idx);
+      const localEase = easeInOutCubic(stageLocal);
+
+      grp.rotation.y = lerp(-0.34, 0.34, localEase);
+      grp.rotation.x = 0.14;
+
+      if (idx === 1) {
+        // Planks cleanly lift off the squared cant
+        const topPlank = grp.children[0];
+        const midPlank = grp.children[1];
+        if (topPlank) topPlank.position.y = lerp(0.18, 0.38, localEase);
+        if (midPlank) midPlank.position.y = lerp(0.02, 0.14, localEase);
+      } else if (idx === 2) {
+        // Tapered legs showcase symmetric chamfer angle
+        const leftLeg = grp.children[0];
+        const rightLeg = grp.children[1];
+        if (leftLeg) leftLeg.rotation.z = lerp(0.45, 0.18, localEase);
+        if (rightLeg) rightLeg.rotation.z = lerp(-0.45, -0.18, localEase);
+      } else if (idx === 3) {
+        // Saddle mortise-and-tenon beam slides cleanly together directly by scroll
+        const child = grp.children[1];
+        if (child) child.position.x = lerp(-0.62, 0, easeOutCubic(clamp01(stageLocal * 1.25)));
+      } else if (idx === 4) {
+        // Satin sheen finish slab turns cleanly to catch light
+        grp.rotation.y = lerp(-0.55, 0.55, localEase);
+        grp.rotation.x = lerp(0.28, 0.14, localEase);
+      } else if (idx === 5) {
+        // Sculpted bench top descends smoothly onto tapered legs
+        const topSlab = grp.children[0];
+        if (topSlab) topSlab.position.y = lerp(0.58, 0.35, easeOutCubic(clamp01(stageLocal * 1.3)));
       }
     });
   });
 
   return (
     <group ref={rootRef} position={[0, 0.15, 0]}>
-      {/* Stage 0: Timber Selection (Raw Log) */}
-      <group
-        ref={(el) => {
-          stageRefs.current[0] = el;
-        }}
-      >
+      <group ref={(el) => { stageRefs.current[0] = el; }}>
         <TimberLog species="teak" radius={0.42} length={2.4} barkEnabled rotation={[0, 0, Math.PI / 2]} />
       </group>
 
-      {/* Stage 1: Cutting & Preparation */}
-      <group
-        ref={(el) => {
-          stageRefs.current[1] = el;
-        }}
-      >
+      <group ref={(el) => { stageRefs.current[1] = el; }}>
         <mesh geometry={geos.plank} material={teakMat} position={[0, 0.32, 0]} castShadow />
         <mesh geometry={geos.plank} material={teakMat} position={[0, 0.12, 0.06]} castShadow />
         <mesh geometry={geos.cant} material={teakMat} position={[0, -0.22, -0.04]} castShadow />
       </group>
 
-      {/* Stage 2: Shaping (Tapered legs & chamfered rails) */}
-      <group
-        ref={(el) => {
-          stageRefs.current[2] = el;
-        }}
-      >
+      <group ref={(el) => { stageRefs.current[2] = el; }}>
         <mesh geometry={geos.taperLeg} material={teakMat} position={[-0.4, 0, 0]} rotation={[0, 0, 0.25]} castShadow />
         <mesh geometry={geos.taperLeg} material={darkMat} position={[0.4, 0, 0]} rotation={[0, 0, -0.25]} castShadow />
       </group>
 
-      {/* Stage 3: Assembly (Non-overlapping Saddle Joinery Slide) */}
-      <group
-        ref={(el) => {
-          stageRefs.current[3] = el;
-        }}
-      >
+      <group ref={(el) => { stageRefs.current[3] = el; }}>
         <mesh geometry={geos.tenonCross} material={darkMat} position={[0, -0.15, -0.095]} castShadow />
         <mesh geometry={geos.mortiseBeam} material={teakMat} position={[0, 0.18, 0.095]} castShadow />
       </group>
 
-      {/* Stage 4: Finishing (Satin Oil Finish Sheen Slab) */}
-      <group
-        ref={(el) => {
-          stageRefs.current[4] = el;
-        }}
-      >
+      <group ref={(el) => { stageRefs.current[4] = el; }}>
         <mesh geometry={geos.finishSlab} material={darkMat} rotation={[0.25, 0, 0]} castShadow receiveShadow />
       </group>
 
-      {/* Stage 5: Finished Sculpted Accent Bench (Legs flush at y = +0.295 beneath slab bottom!) */}
-      <group
-        ref={(el) => {
-          stageRefs.current[5] = el;
-        }}
-      >
+      <group ref={(el) => { stageRefs.current[5] = el; }}>
         <mesh geometry={geos.finishSlab} material={teakMat} position={[0, 0.35, 0]} castShadow />
         <mesh geometry={geos.taperLeg} material={darkMat} position={[-0.65, -0.209, 0]} scale={[1, 0.72, 1]} castShadow />
         <mesh geometry={geos.taperLeg} material={darkMat} position={[0.65, -0.209, 0]} scale={[1, 0.72, 1]} castShadow />

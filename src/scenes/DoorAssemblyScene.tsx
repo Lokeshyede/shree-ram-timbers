@@ -11,18 +11,29 @@ export function DoorAssemblyScene({
   envelopeRef: React.MutableRefObject<SceneWeightEnvelope>;
 }) {
   const groupRef = useRef<THREE.Group>(null);
-  const stateRef = useRef<DoorAnimState>({ assembly: 0, openProgress: 0, explosion: 0 });
+  const stateRef = useRef<DoorAnimState>({
+    assembly: 0,
+    openProgress: 0,
+    explosion: 0,
+    active: false,
+  });
 
   useFrame(() => {
     const env = envelopeRef.current;
     if (!groupRef.current) return;
-    groupRef.current.visible = env.weight > 0.005;
-    if (!groupRef.current.visible) return;
+    const vis = env.weight > 0.005;
+    groupRef.current.visible = vis;
+    stateRef.current.active = vis;
+    if (!vis) return;
 
     const p = env.localProgress;
-    // 0 -> 0.72 builds door + frame + hardware; 0.72 -> 1.0 swings door smoothly open
-    stateRef.current.assembly = rangeProgress(p, 0.02, 0.70);
-    stateRef.current.openProgress = rangeProgress(p, 0.70, 0.96);
+    groupRef.current.scale.setScalar(Math.max(0.001, env.scale));
+    groupRef.current.position.y = env.stageDriftY * 0.55;
+
+    // 0.04..0.64: Jamb, stile, panel & brass hardware assembly
+    // 0.64..0.82: Smooth hinge swing open; 0.82..0.86: Showcase hold; 0.86..1.00: Disassembly
+    stateRef.current.assembly = rangeProgress(p, 0.04, 0.64);
+    stateRef.current.openProgress = rangeProgress(p, 0.64, 0.82);
     stateRef.current.explosion = env.exitExplosion;
   });
 

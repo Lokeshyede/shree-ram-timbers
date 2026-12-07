@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getBeveledTimberGeometry, getTaperedLegGeometry } from './BeveledWoodGeometry';
@@ -11,6 +11,7 @@ export interface TableAnimState {
   assembly: number;
   explosion: number;
   spin: number;
+  active?: boolean;
 }
 
 interface WoodenTableProps {
@@ -223,12 +224,17 @@ export function WoodenTable({
     });
   };
 
+  useEffect(() => {
+    if (!stateRef) {
+      applyTransforms(assemblyProgress, explosionFactor, 0);
+    }
+  });
+
   useFrame(() => {
     const s = stateRef?.current;
     if (s) {
+      if (s.active === false) return;
       applyTransforms(s.assembly, s.explosion, s.spin);
-    } else {
-      applyTransforms(assemblyProgress, explosionFactor, 0);
     }
   });
 

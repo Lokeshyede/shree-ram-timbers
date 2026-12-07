@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getBeveledTimberGeometry } from './BeveledWoodGeometry';
@@ -147,12 +147,16 @@ export function BrandSymbol({
     });
   };
 
+  useEffect(() => {
+    if (!stateRef) {
+      apply(assemblyProgress, 0);
+    }
+  });
+
   useFrame(() => {
     const s = stateRef?.current;
     if (s) {
       apply(s.assembly, s.spin);
-    } else {
-      apply(assemblyProgress, 0);
     }
   });
 

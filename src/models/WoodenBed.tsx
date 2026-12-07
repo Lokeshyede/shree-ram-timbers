@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getBeveledTimberGeometry } from './BeveledWoodGeometry';
@@ -11,6 +11,7 @@ export interface BedAnimState {
   assembly: number;
   explosion: number;
   spin: number;
+  active?: boolean;
 }
 
 interface WoodenBedProps {
@@ -152,8 +153,8 @@ export function WoodenBed({
 
       m.position.set(
         0,
-        lerp(lerp(1.25 + (i % 3) * 0.16, 0.365, p), 1.38 + i * 0.14, exitBoost),
-        lerp(tz, tz * 1.45, exitBoost)
+        lerp(lerp(1.18 + (i % 3) * 0.14, 0.365, p), 1.15 + (i % 4) * 0.14, exitBoost),
+        lerp(tz, tz * 1.35, exitBoost)
       );
       m.rotation.set(
         lerp(0.18, 0, p) + exitBoost * 0.08,
@@ -169,8 +170,8 @@ export function WoodenBed({
       const p = easeOutCubic(rangeProgress(assembly, 0.66 + i * 0.05, 0.90 + i * 0.03));
       m.position.set(
         0,
-        lerp(lerp(ty + 0.95, ty, p), ty + 0.72 + i * 0.32, exitBoost),
-        lerp(lerp(-1.45, -1.11, p), -1.78, exitBoost)
+        lerp(lerp(ty + 0.72, ty, p), ty + 0.45 + i * 0.14, exitBoost),
+        lerp(lerp(-1.45, -1.11, p), -1.68, exitBoost)
       );
       m.rotation.set(lerp(-0.22, 0, p) + exitBoost * 0.08, 0, 0);
     });
@@ -187,12 +188,17 @@ export function WoodenBed({
     }
   };
 
+  useEffect(() => {
+    if (!stateRef) {
+      applyTransforms(assemblyProgress, explosionFactor, 0);
+    }
+  });
+
   useFrame(() => {
     const s = stateRef?.current;
     if (s) {
+      if (s.active === false) return;
       applyTransforms(s.assembly, s.explosion, s.spin);
-    } else {
-      applyTransforms(assemblyProgress, explosionFactor, 0);
     }
   });
 

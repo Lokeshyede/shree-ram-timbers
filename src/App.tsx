@@ -3,13 +3,34 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { GlobalCanvas } from './experience/GlobalCanvas';
 import { Navbar } from './components/navigation/Navbar';
 import { OpeningIntro } from './components/layout/OpeningIntro';
+import HomePage from './pages/HomePage';
 
-const HomePage = lazy(() => import('./pages/HomePage'));
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+
+function getRestoredReloadScrollY(): number {
+  if (typeof window === 'undefined') return 0;
+  if (window.scrollY > 80) return window.scrollY;
+  try {
+    const nav = performance.getEntriesByType?.('navigation')?.[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    if (nav?.type === 'reload') {
+      const saved = Number(sessionStorage.getItem('shreeram_scroll_y') || '0');
+      if (Number.isFinite(saved) && saved > 80) return saved;
+    }
+  } catch {
+    // ignore
+  }
+  return 0;
+}
 
 function AppShell() {
   const location = useLocation();
-  const [introDone, setIntroDone] = useState(false);
+  const [introDone, setIntroDone] = useState(
+    () =>
+      getRestoredReloadScrollY() > 80 ||
+      Boolean((location.state as { scrollTo?: string } | null)?.scrollTo)
+  );
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [quoteInterest, setQuoteInterest] = useState('');
 

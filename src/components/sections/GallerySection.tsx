@@ -154,16 +154,15 @@ export function GallerySection() {
 
     const ctx = gsap.context(() => {
       const track = trackRef.current!;
-      const distance = Math.max(0, track.scrollWidth - window.innerWidth + 140);
 
       gsap.to(track, {
-        x: -distance,
+        x: () => -Math.max(0, track.scrollWidth - window.innerWidth + 140),
         ease: 'none',
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.75,
+          scrub: 0.5,
           invalidateOnRefresh: true,
         },
       });

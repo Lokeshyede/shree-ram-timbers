@@ -33,7 +33,7 @@ export function TimberCollectionSection({
       <section
         id="collection"
         data-scene-id="collection"
-        className="relative min-h-[155svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
+        className="relative min-h-[225svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
       >
         <div className="sticky top-0 h-[100dvh] flex flex-col justify-between pt-[74px] pb-4">
           {/* Top Zone: Chapter Header & Active Species */}
@@ -123,7 +123,7 @@ export function TimberCollectionSection({
       id="collection"
       data-scene-id="collection"
       className={`relative px-4 sm:px-6 lg:px-8 pointer-events-none scroll-mt-16 ${
-        isLandscapeCompact ? 'min-h-[160svh]' : 'min-h-[210vh]'
+        isLandscapeCompact ? 'min-h-[205svh]' : 'min-h-[255vh]'
       }`}
     >
       <div className="sticky top-0 h-[100dvh] flex items-center pt-14">

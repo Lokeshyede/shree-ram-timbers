@@ -11,18 +11,23 @@ export function BedAssemblyScene({
   envelopeRef: React.MutableRefObject<SceneWeightEnvelope>;
 }) {
   const groupRef = useRef<THREE.Group>(null);
-  const stateRef = useRef<BedAnimState>({ assembly: 0, explosion: 0, spin: 0 });
+  const stateRef = useRef<BedAnimState>({ assembly: 0, explosion: 0, spin: 0, active: false });
 
   useFrame(() => {
     const env = envelopeRef.current;
     if (!groupRef.current) return;
-    groupRef.current.visible = env.weight > 0.005;
-    if (!groupRef.current.visible) return;
+    const vis = env.weight > 0.005;
+    groupRef.current.visible = vis;
+    stateRef.current.active = vis;
+    if (!vis) return;
 
     const p = env.localProgress;
-    stateRef.current.assembly = rangeProgress(p, 0.02, 0.80);
+    groupRef.current.scale.setScalar(Math.max(0.001, env.scale));
+    groupRef.current.position.y = env.stageDriftY * 0.55;
+
+    stateRef.current.assembly = rangeProgress(p, 0.04, 0.72);
     stateRef.current.explosion = env.exitExplosion;
-    stateRef.current.spin = -0.35 + rangeProgress(p, 0.72, 1.0) * 0.95;
+    stateRef.current.spin = -0.35 + rangeProgress(p, 0.68, 0.94) * 0.85;
   });
 
   return (

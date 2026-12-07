@@ -11,7 +11,7 @@ export function AboutSection() {
       <section
         id="about"
         data-scene-id="about"
-        className="relative min-h-[135svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
+        className="relative min-h-[215svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
       >
         <div className="sticky top-0 h-[100dvh] flex flex-col justify-between pt-[74px] pb-4">
           {/* Top Zone: Heading Above 3D Scene */}
@@ -71,7 +71,7 @@ export function AboutSection() {
       id="about"
       data-scene-id="about"
       className={`relative px-4 sm:px-6 lg:px-8 pointer-events-none scroll-mt-16 ${
-        isLandscapeCompact ? 'min-h-[145svh]' : 'min-h-[165vh]'
+        isLandscapeCompact ? 'min-h-[190svh]' : 'min-h-[240vh]'
       }`}
     >
       <div className="sticky top-0 h-[100dvh] flex items-center pt-14">

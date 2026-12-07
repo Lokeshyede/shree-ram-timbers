@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getBeveledTimberGeometry } from './BeveledWoodGeometry';
@@ -11,6 +11,7 @@ export interface DoorAnimState {
   assembly: number;
   openProgress: number;
   explosion: number;
+  active?: boolean;
 }
 
 interface WoodenDoorProps {
@@ -81,7 +82,7 @@ export function WoodenDoor({
     // 4. Brass handle & hinges settle onto stile faces (0.66..0.84)
     const hardwareIn = easeOutCubic(rangeProgress(assembly, 0.66, 0.84));
     // 5. Door swings open cleanly around front-left hinge knuckle [-0.49, 0, +0.028]
-    const swing = easeInOutCubic(open);
+    const swing = easeInOutCubic(open) * (1 - exitBoost);
 
     if (hingeGroupRef.current) {
       hingeGroupRef.current.rotation.y = -swing * 1.24;
@@ -96,16 +97,16 @@ export function WoodenDoor({
     const fScatters: [number, number, number][] = [
       [-1.35, 1.15, -0.65],
       [1.35, 1.15, -0.65],
-      [0, 2.75, -0.65],
+      [0, 2.52, -0.65],
     ];
     fTargets.forEach((t, i) => {
       const m = frameRefs.current[i];
       if (!m) return;
       const sc = fScatters[i];
       m.position.set(
-        lerp(lerp(sc[0], t[0], frameIn), sc[0] * 1.3, exitBoost),
-        lerp(lerp(sc[1], t[1], frameIn), sc[1] + 0.4, exitBoost),
-        lerp(lerp(sc[2], t[2], frameIn), sc[2] * 1.4, exitBoost)
+        lerp(lerp(sc[0], t[0], frameIn), sc[0] * 1.25, exitBoost),
+        lerp(lerp(sc[1], t[1], frameIn), sc[1] + 0.22, exitBoost),
+        lerp(lerp(sc[2], t[2], frameIn), sc[2] * 1.35, exitBoost)
       );
       m.rotation.set(
         lerp(i === 2 ? -0.25 : 0.18, 0, frameIn) + exitBoost * 0.25,
@@ -178,12 +179,17 @@ export function WoodenDoor({
     });
   };
 
+  useEffect(() => {
+    if (!stateRef) {
+      applyTransforms(assemblyProgress, openProgress, explosionFactor);
+    }
+  });
+
   useFrame(() => {
     const s = stateRef?.current;
     if (s) {
+      if (s.active === false) return;
       applyTransforms(s.assembly, s.openProgress, s.explosion);
-    } else {
-      applyTransforms(assemblyProgress, openProgress, explosionFactor);
     }
   });
 

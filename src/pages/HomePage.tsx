@@ -36,12 +36,26 @@ export default function HomePage({
   }, [initialInterest]);
 
   useEffect(() => {
-    const cleanup = registerScrollController();
     const state = location.state as { scrollTo?: SceneId } | null;
+    if (!state?.scrollTo && window.scrollY <= 5) {
+      try {
+        const nav = performance.getEntriesByType?.('navigation')?.[0] as
+          | PerformanceNavigationTiming
+          | undefined;
+        if (nav?.type === 'reload') {
+          const saved = Number(sessionStorage.getItem('shreeram_scroll_y') || '0');
+          if (Number.isFinite(saved) && saved > 80) {
+            window.scrollTo(0, saved);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    const cleanup = registerScrollController();
     if (state?.scrollTo) {
       window.setTimeout(() => scrollToScene(state.scrollTo!), 80);
-    } else {
-      window.scrollTo(0, 0);
     }
     return cleanup;
   }, [location.state]);

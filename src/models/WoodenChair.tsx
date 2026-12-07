@@ -1,15 +1,17 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getBeveledTimberGeometry, getTaperedLegGeometry } from './BeveledWoodGeometry';
 import { useWoodMaterial } from '../materials/WoodMaterial';
 import { easeInOutCubic, easeOutCubic, lerp, rangeProgress } from '../animations/assemblyTimeline';
+import { timelineState } from '../animations/scrollController';
 import type { WoodSpeciesId } from '../types';
 
 export interface ChairAnimState {
   assembly: number;
   explosion: number;
   spin: number;
+  active?: boolean;
 }
 
 interface WoodenChairProps {
@@ -70,6 +72,7 @@ export function WoodenChair({
     const legsIn = easeOutCubic(rangeProgress(assembly, 0.04, 0.34));
     const frameIn = easeOutCubic(rangeProgress(assembly, 0.28, 0.54));
     const exitBoost = easeInOutCubic(explosion);
+    const sp = stateRef ? timelineState.explodeSpreadScale : 1;
 
     // 1. Front legs
     const fTargets: [number, number, number][] = [
@@ -84,10 +87,12 @@ export function WoodenChair({
       const m = frontLegRefs.current[i];
       if (!m) return;
       const sc = fScatters[i];
+      const scX = t[0] + (sc[0] - t[0]) * sp;
+      const scZ = t[2] + (sc[2] - t[2]) * sp;
       m.position.set(
-        lerp(lerp(sc[0], t[0], legsIn), sc[0] * 1.4, exitBoost),
-        lerp(lerp(sc[1], t[1], legsIn), sc[1] + 0.45, exitBoost),
-        lerp(lerp(sc[2], t[2], legsIn), sc[2] * 1.3, exitBoost)
+        lerp(lerp(scX, t[0], legsIn), t[0] + (sc[0] * 1.35 - t[0]) * sp, exitBoost),
+        lerp(lerp(sc[1], t[1], legsIn), sc[1] + 0.38, exitBoost),
+        lerp(lerp(scZ, t[2], legsIn), t[2] + (sc[2] * 1.25 - t[2]) * sp, exitBoost)
       );
       m.rotation.set(
         lerp(0.45, 0, legsIn) + exitBoost * 0.45,
@@ -109,10 +114,12 @@ export function WoodenChair({
       const m = rearStileRefs.current[i];
       if (!m) return;
       const sc = rScatters[i];
+      const scX = t[0] + (sc[0] - t[0]) * sp;
+      const scZ = t[2] + (sc[2] - t[2]) * sp;
       m.position.set(
-        lerp(lerp(sc[0], t[0], legsIn), sc[0] * 1.4, exitBoost),
-        lerp(lerp(sc[1], t[1], legsIn), sc[1] + 0.5, exitBoost),
-        lerp(lerp(sc[2], t[2], legsIn), sc[2] * 1.3, exitBoost)
+        lerp(lerp(scX, t[0], legsIn), t[0] + (sc[0] * 1.35 - t[0]) * sp, exitBoost),
+        lerp(lerp(sc[1], t[1], legsIn), sc[1] + 0.42, exitBoost),
+        lerp(lerp(scZ, t[2], legsIn), t[2] + (sc[2] * 1.25 - t[2]) * sp, exitBoost)
       );
       m.rotation.set(
         lerp(-0.42, REAR_TILT, legsIn) + exitBoost * -0.4,
@@ -193,12 +200,17 @@ export function WoodenChair({
     });
   };
 
+  useEffect(() => {
+    if (!stateRef) {
+      applyTransforms(assemblyProgress, explosionFactor, 0);
+    }
+  });
+
   useFrame(() => {
     const s = stateRef?.current;
     if (s) {
+      if (s.active === false) return;
       applyTransforms(s.assembly, s.explosion, s.spin);
-    } else {
-      applyTransforms(assemblyProgress, explosionFactor, 0);
     }
   });
 

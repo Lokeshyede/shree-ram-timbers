@@ -18,8 +18,8 @@ export function CameraController({
   const desiredPos = useRef(new THREE.Vector3(0.35, 0.72, 7.2));
   const desiredTarget = useRef(new THREE.Vector3(0, 0.35, 0));
   const currentTarget = useRef(new THREE.Vector3(0, 0.35, 0));
+  const lastJumpRef = useRef(0);
 
-  // Sync dynamic camera FOV and explode spread factor whenever viewport dimensions change
   useEffect(() => {
     timelineState.explodeSpreadScale = quality.explodeSpreadScale;
     if (camera instanceof THREE.PerspectiveCamera) {
@@ -32,11 +32,11 @@ export function CameraController({
 
   useFrame((_, delta) => {
     const atmo = interpolateCameraAndAtmosphere(timelineState, quality);
-    const parallaxScale = reducedMotion || quality.isMobile || quality.isTablet ? 0 : 0.24;
+    const parallaxScale = reducedMotion || quality.isMobile || quality.isTablet ? 0 : 0.22;
 
     desiredPos.current.set(
       atmo.camPos[0] + timelineState.mouseX * parallaxScale,
-      atmo.camPos[1] + timelineState.mouseY * parallaxScale * 0.55,
+      atmo.camPos[1] + timelineState.mouseY * parallaxScale * 0.5,
       atmo.camPos[2]
     );
     desiredTarget.current.set(
@@ -45,9 +45,21 @@ export function CameraController({
       atmo.camTarget[2]
     );
 
-    const smooth = reducedMotion ? 1 : Math.min(1, delta * 6.0);
-    camera.position.lerp(desiredPos.current, smooth);
-    currentTarget.current.lerp(desiredTarget.current, smooth);
+    const jumped = timelineState.jumpSerial !== lastJumpRef.current;
+    lastJumpRef.current = timelineState.jumpSerial;
+    const snap = reducedMotion || jumped;
+    const smooth = snap ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 20);
+    if (camera.position.distanceToSquared(desiredPos.current) < 1e-6) {
+      camera.position.copy(desiredPos.current);
+    } else {
+      camera.position.lerp(desiredPos.current, smooth);
+    }
+
+    if (currentTarget.current.distanceToSquared(desiredTarget.current) < 1e-6) {
+      currentTarget.current.copy(desiredTarget.current);
+    } else {
+      currentTarget.current.lerp(desiredTarget.current, smooth);
+    }
     camera.lookAt(currentTarget.current);
   });
 

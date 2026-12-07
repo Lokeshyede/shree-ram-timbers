@@ -5,7 +5,7 @@ import { TIMBER_SPECIES } from '../config/timberConfig';
 import { getBeveledTimberGeometry } from '../models/BeveledWoodGeometry';
 import { useWoodMaterial } from '../materials/WoodMaterial';
 import { setActiveSpeciesIndex, setHoveredSpeciesIndex, timelineState } from '../animations/scrollController';
-import { lerp } from '../animations/assemblyTimeline';
+import { lerp, rangeProgress } from '../animations/assemblyTimeline';
 import type { SceneWeightEnvelope } from '../animations/transformationTimeline';
 import type { WoodSpeciesId } from '../types';
 
@@ -50,7 +50,6 @@ function TimberSpecimenMesh({
       }}
     >
       <mesh geometry={mainGeo} material={faceMaterial} castShadow receiveShadow />
-      {/* Top End-Grain Growth Ring Showcase Cap */}
       <mesh
         geometry={endCapGeo}
         material={endGrainMaterial}
@@ -63,13 +62,12 @@ function TimberSpecimenMesh({
 
 export function TimberCollectionScene({
   envelopeRef,
-  reducedMotion,
 }: {
   envelopeRef: React.MutableRefObject<SceneWeightEnvelope>;
-  reducedMotion: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
   const specimenRefs = useRef<(THREE.Group | null)[]>([]);
+  const hoverBlendRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
@@ -77,50 +75,52 @@ export function TimberCollectionScene({
     };
   }, []);
 
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     const env = envelopeRef.current;
     if (!rootRef.current) return;
     rootRef.current.visible = env.weight > 0.005;
     if (!rootRef.current.visible) return;
 
-    const activeIdx =
-      timelineState.hoveredSpeciesIndex !== null
-        ? timelineState.hoveredSpeciesIndex
-        : timelineState.selectedSpeciesIndex;
+    const p = env.localProgress;
+    const envelopeScale = Math.max(0.001, env.scale);
+    rootRef.current.scale.setScalar(envelopeScale);
+    rootRef.current.position.y = env.stageDriftY * 0.5;
 
-    const t = reducedMotion ? 0 : clock.getElapsedTime();
-    const smooth = Math.min(1, delta * 5.5);
+    // Continuous scroll-driven carousel index [0..4] across 0.08..0.88
+    const scrollFocus = rangeProgress(p, 0.08, 0.88) * (TIMBER_SPECIES.length - 1);
+    let activeFocus = scrollFocus;
+    if (timelineState.hoveredSpeciesIndex !== null) {
+      const target = timelineState.hoveredSpeciesIndex;
+      const cur = hoverBlendRef.current ?? scrollFocus;
+      hoverBlendRef.current = lerp(cur, target, 1 - Math.exp(-Math.min(delta, 0.05) * 10));
+      activeFocus = hoverBlendRef.current;
+    } else {
+      hoverBlendRef.current = null;
+    }
 
     const sp = timelineState.explodeSpreadScale;
+    const exitFlare = rangeProgress(p, 0.88, 1.0);
+
     TIMBER_SPECIES.forEach((_, idx) => {
       const grp = specimenRefs.current[idx];
       if (!grp) return;
 
-      const offsetFromActive = idx - activeIdx;
-      const isFocused = idx === activeIdx;
+      const offset = idx - activeFocus;
+      const focusStrength = Math.max(0, 1 - Math.abs(offset));
+      const absOff = Math.abs(offset);
 
-      // Active sample centers cleanly at x=0 inside open viewport stage; neighbors fan symmetrically
-      const targetX = isFocused ? 0 : offsetFromActive * (1.85 * sp);
-      const targetY = isFocused ? 0.12 : -0.32 - Math.abs(offsetFromActive) * 0.22;
-      const targetZ = isFocused ? 1.35 : -1.25 - Math.abs(offsetFromActive) * 0.85;
-      const targetScale = isFocused ? 1.16 : 0.7;
+      const targetX = offset * (1.85 * sp) + Math.sign(offset || 0) * exitFlare * 0.65;
+      const targetY = lerp(-0.3 - absOff * 0.18, 0.12, focusStrength) + exitFlare * 0.25;
+      const targetZ = lerp(-1.2 - absOff * 0.78, 1.35, focusStrength);
+      const targetScale = lerp(0.7, 1.16, focusStrength);
 
-      grp.position.x = lerp(grp.position.x, targetX, smooth);
-      grp.position.y = lerp(
-        grp.position.y,
-        targetY + (reducedMotion ? 0 : Math.sin(t * 0.9 + idx) * 0.05),
-        smooth
-      );
-      grp.position.z = lerp(grp.position.z, targetZ, smooth);
+      grp.position.set(targetX, targetY, targetZ);
+      grp.scale.setScalar(targetScale);
 
-      const s = lerp(grp.scale.x, targetScale, smooth);
-      grp.scale.setScalar(s);
-
-      // Reveal grain & end-grain smoothly
-      const targetRotY = isFocused ? 0.45 + Math.sin(t * 0.55) * 0.42 : offsetFromActive * 0.5;
-      const targetRotX = isFocused ? 0.16 : 0.05;
-      grp.rotation.y = lerp(grp.rotation.y, targetRotY, smooth);
-      grp.rotation.x = lerp(grp.rotation.x, targetRotX, smooth);
+      // Deterministic angle revealing plank face & top end-grain rings identically in forward/reverse scroll
+      const grainSweep = Math.sin(focusStrength * Math.PI * 0.5) * (0.28 + Math.sin(p * Math.PI * 5) * 0.18);
+      grp.rotation.y = lerp(offset * 0.48, 0.36 + grainSweep, focusStrength);
+      grp.rotation.x = lerp(0.05, 0.17, focusStrength);
     });
   });
 

@@ -29,7 +29,7 @@ export function ShowroomSection({
       <section
         id="showroom"
         data-scene-id="showroom"
-        className="relative min-h-[145svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
+        className="relative min-h-[240svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
       >
         <div className="sticky top-0 h-[100dvh] flex flex-col justify-between pt-[74px] pb-4">
           {/* Top Showroom Header */}
@@ -115,7 +115,7 @@ export function ShowroomSection({
       id="showroom"
       data-scene-id="showroom"
       className={`relative px-4 sm:px-6 lg:px-8 pointer-events-none scroll-mt-16 ${
-        isLandscapeCompact ? 'min-h-[145svh]' : 'min-h-[195vh]'
+        isLandscapeCompact ? 'min-h-[195svh]' : 'min-h-[245vh]'
       }`}
     >
       <div

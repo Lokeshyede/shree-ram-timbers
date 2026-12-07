@@ -25,8 +25,10 @@ import type { SceneId } from '../types';
 
 const defaultEnvelope = (): SceneWeightEnvelope => ({
   weight: 0,
+  scale: 0,
   localProgress: 0,
   exitExplosion: 0,
+  stageDriftY: 0,
 });
 
 interface SceneManagerProps {
@@ -34,23 +36,55 @@ interface SceneManagerProps {
   reducedMotion: boolean;
 }
 
-export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
-  const envelopesRef = useRef<Record<SceneId, SceneWeightEnvelope>>({
-    hero: { weight: 1, localProgress: 0, exitExplosion: 0 },
-    about: defaultEnvelope(),
-    collection: defaultEnvelope(),
-    table: defaultEnvelope(),
-    chair: defaultEnvelope(),
-    door: defaultEnvelope(),
-    bed: defaultEnvelope(),
-    wardrobe: defaultEnvelope(),
-    craftsmanship: defaultEnvelope(),
-    showroom: defaultEnvelope(),
-    catalogue: defaultEnvelope(),
-    gallery: defaultEnvelope(),
-    contact: defaultEnvelope(),
+type EnvelopeRefsMap = Record<SceneId, React.MutableRefObject<SceneWeightEnvelope>>;
+
+/**
+ * Mounted FIRST inside SceneManager so R3F executes its useFrame strictly BEFORE
+ * LightingController, CameraController, and every 3D scene consume envelopes & progress.
+ */
+function ScrollProgressUpdater({
+  reducedMotion,
+  envelopes,
+}: {
+  reducedMotion: boolean;
+  envelopes: EnvelopeRefsMap;
+}) {
+  const lastJumpRef = useRef(0);
+
+  useFrame((_, delta) => {
+    if (timelineState.webglPaused) return;
+
+    const jumped = timelineState.jumpSerial !== lastJumpRef.current;
+    lastJumpRef.current = timelineState.jumpSerial;
+    const snap = reducedMotion || jumped;
+    const damp = snap ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 20);
+
+    SCENE_SEQUENCE.forEach((s) => {
+      const target = timelineState.sceneProgress[s.id] ?? 0;
+      const prev = timelineState.dampedSceneProgress[s.id] ?? 0;
+      const diff = target - prev;
+      timelineState.dampedSceneProgress[s.id] =
+        Math.abs(diff) < 0.0005 || damp >= 0.999 ? target : lerp(prev, target, damp);
+    });
+
+    const computed = computeSceneEnvelopes(timelineState);
+    envelopes.hero.current = computed.hero;
+    envelopes.about.current = computed.about;
+    envelopes.collection.current = computed.collection;
+    envelopes.table.current = computed.table;
+    envelopes.chair.current = computed.chair;
+    envelopes.door.current = computed.door;
+    envelopes.bed.current = computed.bed;
+    envelopes.wardrobe.current = computed.wardrobe;
+    envelopes.craftsmanship.current = computed.craftsmanship;
+    envelopes.showroom.current = computed.showroom;
+    envelopes.contact.current = computed.contact;
   });
 
+  return null;
+}
+
+export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
   const heroEnv = useRef(defaultEnvelope());
   const aboutEnv = useRef(defaultEnvelope());
   const collectionEnv = useRef(defaultEnvelope());
@@ -61,7 +95,25 @@ export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
   const wardrobeEnv = useRef(defaultEnvelope());
   const craftsmanshipEnv = useRef(defaultEnvelope());
   const showroomEnv = useRef(defaultEnvelope());
+  const catalogueEnv = useRef(defaultEnvelope());
+  const galleryEnv = useRef(defaultEnvelope());
   const contactEnv = useRef(defaultEnvelope());
+
+  const envelopesMap = useRef<EnvelopeRefsMap>({
+    hero: heroEnv,
+    about: aboutEnv,
+    collection: collectionEnv,
+    table: tableEnv,
+    chair: chairEnv,
+    door: doorEnv,
+    bed: bedEnv,
+    wardrobe: wardrobeEnv,
+    craftsmanship: craftsmanshipEnv,
+    showroom: showroomEnv,
+    catalogue: catalogueEnv,
+    gallery: galleryEnv,
+    contact: contactEnv,
+  });
 
   useEffect(() => {
     return () => {
@@ -70,54 +122,28 @@ export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
     };
   }, []);
 
-  useFrame((_, delta) => {
-    if (timelineState.webglPaused) return;
-
-    const damp = reducedMotion ? 1 : Math.min(1, delta * 8.5);
-    SCENE_SEQUENCE.forEach((s) => {
-      const target = timelineState.sceneProgress[s.id] ?? 0;
-      const prev = timelineState.dampedSceneProgress[s.id] ?? 0;
-      timelineState.dampedSceneProgress[s.id] = lerp(prev, target, damp);
-    });
-
-    const computed = computeSceneEnvelopes(timelineState);
-    envelopesRef.current = computed;
-
-    heroEnv.current = computed.hero;
-    aboutEnv.current = computed.about;
-    collectionEnv.current = computed.collection;
-    tableEnv.current = computed.table;
-    chairEnv.current = computed.chair;
-    doorEnv.current = computed.door;
-    bedEnv.current = computed.bed;
-    wardrobeEnv.current = computed.wardrobe;
-    craftsmanshipEnv.current = computed.craftsmanship;
-    showroomEnv.current = computed.showroom;
-    contactEnv.current = computed.contact;
-  });
-
   return (
     <>
+      <ScrollProgressUpdater reducedMotion={reducedMotion} envelopes={envelopesMap.current} />
       <LightingController
         quality={quality}
         enableShadows={quality.enableShadows}
         shadowMapSize={quality.shadowMapSize}
-        isLowPower={quality.isLowPower}
       />
       <CameraController quality={quality} reducedMotion={reducedMotion} />
       <DustParticles count={quality.particleCount} reducedMotion={reducedMotion} />
 
-      <HeroTimberScene envelopeRef={heroEnv} reducedMotion={reducedMotion} />
+      <HeroTimberScene envelopeRef={heroEnv} />
       <TimberProcessingScene envelopeRef={aboutEnv} />
-      <TimberCollectionScene envelopeRef={collectionEnv} reducedMotion={reducedMotion} />
+      <TimberCollectionScene envelopeRef={collectionEnv} />
       <TableAssemblyScene envelopeRef={tableEnv} />
       <ChairAssemblyScene envelopeRef={chairEnv} />
       <DoorAssemblyScene envelopeRef={doorEnv} />
       <BedAssemblyScene envelopeRef={bedEnv} />
       <WardrobeAssemblyScene envelopeRef={wardrobeEnv} />
-      <CraftsmanshipScene envelopeRef={craftsmanshipEnv} reducedMotion={reducedMotion} />
+      <CraftsmanshipScene envelopeRef={craftsmanshipEnv} />
       <ShowroomScene envelopeRef={showroomEnv} />
-      <BrandRevealScene envelopeRef={contactEnv} reducedMotion={reducedMotion} />
+      <BrandRevealScene envelopeRef={contactEnv} />
     </>
   );
 }

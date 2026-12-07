@@ -15,7 +15,7 @@ export function CraftsmanshipSection() {
       <section
         id="craftsmanship"
         data-scene-id="craftsmanship"
-        className="relative min-h-[150svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
+        className="relative min-h-[245svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
       >
         <div className="sticky top-0 h-[100dvh] flex flex-col justify-between pt-[74px] pb-4">
           {/* Top Header */}
@@ -85,7 +85,7 @@ export function CraftsmanshipSection() {
       id="craftsmanship"
       data-scene-id="craftsmanship"
       className={`relative px-4 sm:px-6 lg:px-8 pointer-events-none scroll-mt-16 ${
-        isLandscapeCompact ? 'min-h-[160svh]' : 'min-h-[210vh]'
+        isLandscapeCompact ? 'min-h-[205svh]' : 'min-h-[255vh]'
       }`}
     >
       <div className="sticky top-0 h-[100dvh] flex items-center pt-14">

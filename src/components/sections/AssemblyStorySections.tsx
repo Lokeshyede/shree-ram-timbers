@@ -1,5 +1,6 @@
 import { ArrowRight, Eye } from 'lucide-react';
-import { scrollToScene } from '../../animations/scrollController';
+import { scrollToScene, scrollToSceneProgress } from '../../animations/scrollController';
+import { rangeProgress } from '../../animations/assemblyTimeline';
 import { useViewportLayout } from '../../config/responsiveLayout';
 import { useScrollUI } from '../../hooks/useScrollProgress';
 import { PRODUCTS } from '../../data/products';
@@ -38,7 +39,7 @@ const ASSEMBLY_CHAPTERS: AssemblyChapterConfig[] = [
     ],
     productId: 'prod-dining-table',
     align: 'left',
-    desktopHeightClass: 'min-h-[205vh]',
+    desktopHeightClass: 'min-h-[250vh]',
   },
   {
     id: 'chair',
@@ -56,7 +57,7 @@ const ASSEMBLY_CHAPTERS: AssemblyChapterConfig[] = [
     ],
     productId: 'prod-dining-chair',
     align: 'right',
-    desktopHeightClass: 'min-h-[195vh]',
+    desktopHeightClass: 'min-h-[245vh]',
   },
   {
     id: 'door',
@@ -74,7 +75,7 @@ const ASSEMBLY_CHAPTERS: AssemblyChapterConfig[] = [
     ],
     productId: 'prod-panel-door',
     align: 'left',
-    desktopHeightClass: 'min-h-[195vh]',
+    desktopHeightClass: 'min-h-[245vh]',
   },
   {
     id: 'bed',
@@ -92,7 +93,7 @@ const ASSEMBLY_CHAPTERS: AssemblyChapterConfig[] = [
     ],
     productId: 'prod-platform-bed',
     align: 'left',
-    desktopHeightClass: 'min-h-[195vh]',
+    desktopHeightClass: 'min-h-[245vh]',
   },
   {
     id: 'wardrobe',
@@ -111,7 +112,7 @@ const ASSEMBLY_CHAPTERS: AssemblyChapterConfig[] = [
     productId: 'prod-fluted-wardrobe',
     align: 'right',
     disclaimer: 'Sample concept design pending custom wardrobe specifications.',
-    desktopHeightClass: 'min-h-[195vh]',
+    desktopHeightClass: 'min-h-[245vh]',
   },
 ];
 
@@ -139,7 +140,7 @@ export function AssemblyStorySections({
         const activeStageIdx = isChapterActive
           ? Math.min(
               ch.stages.length - 1,
-              Math.floor(activeSceneProgress * ch.stages.length)
+              Math.floor(rangeProgress(activeSceneProgress, 0.04, 0.84) * ch.stages.length)
             )
           : 0;
 
@@ -149,7 +150,7 @@ export function AssemblyStorySections({
               key={ch.id}
               id={ch.id}
               data-scene-id={ch.id}
-              className="relative min-h-[145svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
+              className="relative min-h-[245svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
             >
               <div className="sticky top-0 h-[100dvh] flex flex-col justify-between pt-[74px] pb-4">
                 {/* Top Zone: Chapter Header Above 3D Assembly */}
@@ -184,10 +185,14 @@ export function AssemblyStorySections({
                     <div className="mt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
                       {ch.stages.map((st, idx) => {
                         const isStageActive = idx === activeStageIdx;
+                        const targetStageP =
+                          0.06 + (idx / Math.max(1, ch.stages.length - 1)) * 0.76;
                         return (
-                          <span
+                          <button
                             key={idx}
-                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] transition ${
+                            type="button"
+                            onClick={() => scrollToSceneProgress(ch.id, targetStageP)}
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] transition cursor-pointer ${
                               isStageActive
                                 ? 'border-[#54351f] bg-[#54351f] text-white font-medium'
                                 : 'border-[#1a1a1a]/10 bg-[#f8f7f4] text-[#5a544c]'
@@ -197,7 +202,7 @@ export function AssemblyStorySections({
                               0{idx + 1}
                             </span>
                             <span>{st}</span>
-                          </span>
+                          </button>
                         );
                       })}
                     </div>
@@ -237,8 +242,8 @@ export function AssemblyStorySections({
             data-scene-id={ch.id}
             className={`relative px-4 sm:px-6 lg:px-8 pointer-events-none scroll-mt-16 ${
               isLandscapeCompact
-                ? 'min-h-[145svh]'
-                : ch.desktopHeightClass ?? 'min-h-[195vh]'
+                ? 'min-h-[195svh]'
+                : ch.desktopHeightClass ?? 'min-h-[245vh]'
             }`}
           >
             <div className="sticky top-0 h-[100dvh] flex items-center pt-14">
@@ -279,22 +284,28 @@ export function AssemblyStorySections({
                     </p>
 
                     {!isLandscapeCompact && (
-                      <div className="mt-5 space-y-1.5 border-t border-[#1a1a1a]/10 pt-4">
-                        {ch.stages.map((st, idx) => (
-                          <div
-                            key={idx}
-                            className={`flex items-center gap-2.5 text-xs transition ${
-                              idx === activeStageIdx && isChapterActive
-                                ? 'text-[#1a1a1a] font-medium'
-                                : 'text-[#5a544c]'
-                            }`}
-                          >
-                            <span className="font-mono-tech text-[10px] font-medium text-[#a67c52]">
-                              0{idx + 1}
-                            </span>
-                            <span>{st}</span>
-                          </div>
-                        ))}
+                      <div className="mt-5 space-y-1 border-t border-[#1a1a1a]/10 pt-4">
+                        {ch.stages.map((st, idx) => {
+                          const targetStageP =
+                            0.06 + (idx / Math.max(1, ch.stages.length - 1)) * 0.76;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => scrollToSceneProgress(ch.id, targetStageP)}
+                              className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left text-xs transition cursor-pointer hover:bg-[#f8f7f4] ${
+                                idx === activeStageIdx && isChapterActive
+                                  ? 'text-[#1a1a1a] font-medium bg-[#f8f7f4]'
+                                  : 'text-[#5a544c]'
+                              }`}
+                            >
+                              <span className="font-mono-tech text-[10px] font-medium text-[#a67c52]">
+                                0{idx + 1}
+                              </span>
+                              <span>{st}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
 

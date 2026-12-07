@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getBeveledTimberGeometry } from './BeveledWoodGeometry';
@@ -13,6 +13,7 @@ export interface WardrobeAnimState {
   doorOpen: number;
   explosion: number;
   spin: number;
+  active?: boolean;
 }
 
 interface WoodenWardrobeProps {
@@ -126,7 +127,7 @@ export function WoodenWardrobe({
       [0, 0.05, 0.85],
       [0, 0.125, 0.95],
       [0, 0.525, 1.05],
-      [0, 2.68, -0.35],
+      [0, 2.46, -0.32],
       [0, 1.165, -1.15],
       [0, 0.328, 1.15],
       [0, 1.361, 1.15],
@@ -138,7 +139,7 @@ export function WoodenWardrobe({
       const p = i >= 5 ? shelvesIn : shellIn;
       m.position.set(
         lerp(lerp(sc[0], t[0], p), (i - 3) * 0.32, exitBoost),
-        lerp(lerp(sc[1], t[1], p), sc[1] + 0.32, exitBoost),
+        lerp(lerp(sc[1], t[1], p), sc[1] + 0.16, exitBoost),
         lerp(lerp(sc[2], t[2], p), sc[2] * 1.25, exitBoost)
       );
       m.rotation.set(exitBoost * 0.18, 0, 0);
@@ -206,12 +207,17 @@ export function WoodenWardrobe({
     }
   };
 
+  useEffect(() => {
+    if (!stateRef) {
+      applyTransforms(assemblyProgress, doorOpen, explosionFactor, 0);
+    }
+  });
+
   useFrame(() => {
     const s = stateRef?.current;
     if (s) {
+      if (s.active === false) return;
       applyTransforms(s.assembly, s.doorOpen, s.explosion, s.spin);
-    } else {
-      applyTransforms(assemblyProgress, doorOpen, explosionFactor, 0);
     }
   });
 
