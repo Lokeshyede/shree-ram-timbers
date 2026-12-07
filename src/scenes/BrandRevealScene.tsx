@@ -22,7 +22,7 @@ export function BrandRevealScene({
     if (!groupRef.current.visible) return;
 
     const p = env.localProgress;
-    stateRef.current.assembly = rangeProgress(p, 0.05, 0.72);
+    stateRef.current.assembly = rangeProgress(p, 0.02, 0.36);
     const t = reducedMotion ? 0 : clock.getElapsedTime();
     stateRef.current.spin = Math.sin(t * 0.4) * 0.14;
   });

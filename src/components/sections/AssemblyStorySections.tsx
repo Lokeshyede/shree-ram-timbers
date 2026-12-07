@@ -202,12 +202,12 @@ export function AssemblyStorySections({
                       })}
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
                       <MagneticButton
                         onClick={() => onInspectProduct(linkedProduct)}
-                        className="inline-flex min-h-[42px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-full bg-[#54351f] px-5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-white hover:bg-[#3f2716]"
+                        className="inline-flex min-h-[42px] flex-1 sm:flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#54351f] px-3.5 sm:px-5 py-2 text-[11px] sm:text-xs font-medium uppercase tracking-[0.1em] text-white hover:bg-[#3f2716]"
                       >
-                        <Eye className="h-3.5 w-3.5" />
+                        <Eye className="h-3.5 w-3.5 shrink-0" />
                         Inspect 360°
                       </MagneticButton>
 
@@ -217,10 +217,10 @@ export function AssemblyStorySections({
                           onEnquireProduct(linkedProduct);
                           scrollToScene('contact');
                         }}
-                        className="inline-flex min-h-[42px] flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-full border border-[#1a1a1a]/18 bg-[#f8f7f4] px-4 py-2 text-xs uppercase tracking-[0.12em] text-[#1a1a1a] hover:border-[#54351f] hover:text-[#54351f] cursor-pointer"
+                        className="inline-flex min-h-[42px] flex-1 sm:flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#1a1a1a]/18 bg-[#f8f7f4] px-3.5 sm:px-4 py-2 text-[11px] sm:text-xs uppercase tracking-[0.1em] text-[#1a1a1a] hover:border-[#54351f] hover:text-[#54351f] cursor-pointer"
                       >
                         Enquire
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                       </button>
                     </div>
                   </div>

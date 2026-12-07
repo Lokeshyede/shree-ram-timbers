@@ -34,7 +34,7 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     navLabel: 'Raw Timber',
     title: 'From Nature to Masterpiece.',
     cardSide: 'left',
-    bounds: { w: 4.8, h: 2.7, d: 2.8, cy: 0.35 },
+    bounds: { w: 5.2, h: 2.6, d: 3.0, cy: 0.32 },
     cameraPosition: [0.35, 0.72, 7.2],
     cameraTarget: [0, 0.35, 0],
     bgColor: '#ffffff',

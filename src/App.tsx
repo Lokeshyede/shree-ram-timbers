@@ -22,7 +22,7 @@ function AppShell() {
 
   return (
     <div className="relative min-h-screen bg-white text-[#1a1a1a]">
-      {!introDone && <OpeningIntro onComplete={handleIntroComplete} />}
+      {isHomeRoute && !introDone && <OpeningIntro onComplete={handleIntroComplete} />}
 
       {/* Persistent shared WebGL canvas behind accessible HTML */}
       <GlobalCanvas paused={pauseGlobalCanvas} />

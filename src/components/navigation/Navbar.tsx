@@ -14,7 +14,7 @@ import type { SceneId } from '../../types';
 const NAV_LINKS: { label: string; id: SceneId }[] = [
   { label: 'Story', id: 'about' },
   { label: 'Timber', id: 'collection' },
-  { label: 'Transformations', id: 'table' },
+  { label: 'Assemblies', id: 'table' },
   { label: 'Showroom', id: 'showroom' },
   { label: 'Catalogue', id: 'catalogue' },
   { label: 'Gallery', id: 'gallery' },
@@ -68,17 +68,17 @@ export function Navbar() {
           <Link
             to="/"
             onClick={() => handleNav('hero')}
-            className="flex min-w-0 items-center gap-2 sm:gap-3 group focus:outline-none"
+            className="flex shrink-0 items-center gap-2 sm:gap-3 group focus:outline-none"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#a67c52]/40 bg-[#f8f7f4] font-display text-xs sm:text-sm font-semibold text-[#54351f] transition group-hover:border-[#54351f]">
               ST
             </span>
-            <div className="min-w-0 leading-tight">
-              <span className="block truncate font-display text-[13px] sm:text-base font-semibold tracking-[0.11em] sm:tracking-[0.16em] text-[#1a1a1a]">
+            <div className="shrink-0 leading-tight">
+              <span className="block whitespace-nowrap font-display text-[13px] sm:text-[15px] font-semibold tracking-[0.1em] sm:tracking-[0.14em] text-[#1a1a1a]">
                 SHREERAM TIMBERS
               </span>
               {location.pathname === '/' && currentMeta && (
-                <span className="hidden sm:block truncate font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[#a67c52]">
+                <span className="hidden sm:block whitespace-nowrap font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#a67c52]">
                   {currentMeta.indexLabel} · {currentMeta.navLabel}
                 </span>
               )}
@@ -86,7 +86,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-5">
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-3.5 xl:gap-5">
             {NAV_LINKS.map((item) => {
               const isActive = location.pathname === '/' && activeScene === item.id;
               return (
@@ -94,7 +94,7 @@ export function Navbar() {
                   key={item.id}
                   type="button"
                   onClick={() => handleNav(item.id)}
-                  className={`text-xs tracking-[0.14em] uppercase transition cursor-pointer ${
+                  className={`whitespace-nowrap text-[11px] xl:text-xs tracking-[0.11em] xl:tracking-[0.13em] uppercase transition cursor-pointer ${
                     isActive
                       ? 'text-[#54351f] font-semibold'
                       : 'text-[#1a1a1a]/70 hover:text-[#1a1a1a]'
@@ -107,11 +107,11 @@ export function Navbar() {
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => handleNav('catalogue')}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#1a1a1a]/14 bg-[#f8f7f4] px-3.5 py-1.5 text-[11px] tracking-[0.12em] uppercase text-[#1a1a1a]/85 transition hover:border-[#a67c52] hover:text-[#54351f] cursor-pointer"
+              className="hidden xl:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full border border-[#1a1a1a]/14 bg-[#f8f7f4] px-3.5 py-1.5 text-[11px] tracking-[0.11em] uppercase text-[#1a1a1a]/85 transition hover:border-[#a67c52] hover:text-[#54351f] cursor-pointer"
             >
               <Layers className="h-3.5 w-3.5 text-[#a67c52]" />
               Browse Products
@@ -119,7 +119,7 @@ export function Navbar() {
 
             <MagneticButton
               onClick={() => handleNav('contact')}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#54351f] px-4 py-1.5 text-xs font-medium tracking-[0.1em] uppercase text-white transition hover:bg-[#3f2716] shadow-sm"
+              className="hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-[#54351f] px-4 py-1.5 text-xs font-medium tracking-[0.1em] uppercase text-white transition hover:bg-[#3f2716] shadow-sm"
             >
               Get a Quote
               <ArrowUpRight className="h-3.5 w-3.5" />

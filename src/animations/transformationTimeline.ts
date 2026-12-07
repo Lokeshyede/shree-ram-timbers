@@ -75,38 +75,44 @@ function getSafeStageViewport(
 ): { ndcX: number; ndcY: number; widthFrac: number; heightFrac: number } {
   if (vp.layoutMode === 'mobile-portrait') {
     // Dedicated 3-zone mobile vertical stack: Header Top -> Center Open 3D Stage -> Details Bottom
+    const ndcY =
+      scene.id === 'hero'
+        ? -0.02
+        : scene.id === 'contact'
+          ? 0.12
+          : 0.05;
     return {
       ndcX: 0,
-      ndcY: scene.id === 'contact' ? 0.08 : 0.05,
-      widthFrac: 0.88,
-      heightFrac: vp.height < 640 ? 0.36 : 0.41,
+      ndcY,
+      widthFrac: 0.86,
+      heightFrac: vp.height < 640 ? 0.34 : 0.40,
     };
   }
 
   if (vp.layoutMode === 'landscape-compact') {
     // Compact wide phone layout (e.g., 667x375, 812x375): place 3D cleanly beside text column
     if (scene.cardSide === 'right') {
-      return { ndcX: -0.25, ndcY: -0.02, widthFrac: 0.48, heightFrac: 0.74 };
+      return { ndcX: -0.27, ndcY: -0.02, widthFrac: 0.44, heightFrac: 0.72 };
     }
     if (scene.cardSide === 'center') {
       return { ndcX: 0, ndcY: 0.04, widthFrac: 0.86, heightFrac: 0.56 };
     }
-    return { ndcX: 0.25, ndcY: -0.02, widthFrac: 0.48, heightFrac: 0.74 };
+    return { ndcX: 0.27, ndcY: -0.02, widthFrac: 0.44, heightFrac: 0.72 };
   }
 
   // Desktop & Laptop Split Layout (>= 1024px)
   if (scene.cardSide === 'left') {
-    return { ndcX: 0.24, ndcY: -0.02, widthFrac: 0.48, heightFrac: 0.74 };
+    return { ndcX: 0.27, ndcY: -0.02, widthFrac: 0.44, heightFrac: 0.72 };
   }
   if (scene.cardSide === 'right') {
-    return { ndcX: -0.24, ndcY: -0.02, widthFrac: 0.48, heightFrac: 0.74 };
+    return { ndcX: -0.27, ndcY: -0.02, widthFrac: 0.44, heightFrac: 0.72 };
   }
   if (scene.cardSide === 'split') {
-    // Contact section: Left upper Brand Reveal open above concise info card; Right Quote Form
-    return { ndcX: -0.25, ndcY: 0.16, widthFrac: 0.43, heightFrac: 0.44 };
+    // Contact section: Left upper Brand Reveal strictly inside left 48%, above lower brand card
+    return { ndcX: -0.27, ndcY: 0.18, widthFrac: 0.38, heightFrac: 0.40 };
   }
   // Center full-width showroom/catalogue background
-  return { ndcX: 0, ndcY: 0.05, widthFrac: 0.86, heightFrac: 0.55 };
+  return { ndcX: 0, ndcY: 0.05, widthFrac: 0.86, heightFrac: 0.54 };
 }
 
 /**

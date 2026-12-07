@@ -25,12 +25,12 @@ export function HeroSection() {
             </span>
           </div>
 
-          <h1 className="mt-3 font-display text-[clamp(2.25rem,9vw,3.5rem)] font-medium leading-[0.98] tracking-tight text-[#1a1a1a]">
+          <h1 className="mt-2.5 font-display text-[clamp(2rem,8.5vw,3.4rem)] font-medium leading-[0.98] tracking-tight text-[#1a1a1a]">
             From Nature to{' '}
             <span className="italic text-[#a67c52]">Masterpiece.</span>
           </h1>
 
-          <p className="mt-2 text-sm sm:text-base font-normal tracking-wide text-[#3d3832]">
+          <p className="mt-1.5 text-xs sm:text-base font-normal tracking-wide text-[#3d3832]">
             Premium Timber. Timeless Craftsmanship.
           </p>
         </div>
@@ -38,28 +38,28 @@ export function HeroSection() {
         {/* Dedicated Open Center 3D Stage Window */}
         <div
           aria-hidden="true"
-          className="flex-1 min-h-[34dvh] w-full"
+          className="flex-1 min-h-[35dvh] w-full"
         />
 
         {/* Bottom Zone: Description, CTAs & Scroll Cue below the 3D Scene */}
-        <div className="mx-auto w-full max-w-2xl pointer-events-auto space-y-4">
-          <p className="rounded-2xl border border-[#1a1a1a]/8 bg-white/90 px-4 py-2.5 text-xs sm:text-sm text-[#4a453e] leading-relaxed backdrop-blur-md shadow-xs">
+        <div className="mx-auto w-full max-w-2xl pointer-events-auto space-y-3">
+          <p className="rounded-2xl border border-[#1a1a1a]/8 bg-white/94 px-3.5 py-2 text-[11px] sm:text-sm text-[#4a453e] leading-relaxed backdrop-blur-md shadow-xs">
             Scroll to watch raw forest timber section into planks and seamlessly
             assemble into tables, seating, doors, beds, and cabinetry.
           </p>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <MagneticButton
               onClick={() => scrollToScene('catalogue')}
-              className="inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-full bg-[#54351f] px-5 py-2.5 text-xs font-medium tracking-[0.12em] uppercase text-white shadow-[0_10px_24px_rgba(84,53,31,0.22)] hover:bg-[#3f2716]"
+              className="inline-flex min-h-[42px] flex-1 sm:flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#54351f] px-4 py-2 text-[11px] sm:text-xs font-medium tracking-[0.1em] uppercase text-white shadow-[0_10px_24px_rgba(84,53,31,0.22)] hover:bg-[#3f2716]"
             >
               Explore Products
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </MagneticButton>
 
             <MagneticButton
               onClick={() => scrollToScene('contact')}
-              className="inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-full border border-[#1a1a1a]/18 bg-white/92 px-5 py-2.5 text-xs font-medium tracking-[0.12em] uppercase text-[#1a1a1a] backdrop-blur-md hover:border-[#54351f]"
+              className="inline-flex min-h-[42px] flex-1 sm:flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#1a1a1a]/18 bg-white/94 px-4 py-2 text-[11px] sm:text-xs font-medium tracking-[0.1em] uppercase text-[#1a1a1a] backdrop-blur-md hover:border-[#54351f]"
             >
               Get a Quote
             </MagneticButton>

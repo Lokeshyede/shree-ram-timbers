@@ -117,10 +117,10 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
     >
       <div className="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
         {/* Left side showcases the open 3D Brand Reveal stage above crisp identity copy */}
-        <div className="lg:col-span-5 flex flex-col justify-between pointer-events-auto">
+        <div className="lg:col-span-6 flex flex-col justify-between pointer-events-auto">
           {isPortraitMobile ? (
             <>
-              <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/92 p-5 backdrop-blur-md shadow-sm">
+              <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/95 p-5 backdrop-blur-md shadow-sm">
                 <span className="font-mono-tech text-[10px] tracking-[0.22em] uppercase text-[#a67c52]">
                   13 · SHREERAM TIMBERS · Brand Reveal
                 </span>
@@ -130,8 +130,8 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                 </h2>
               </div>
               {/* Clear unobstructed stage window for rotating 3D wood ST brand emblem */}
-              <div aria-hidden="true" className="min-h-[30dvh] w-full pointer-events-none" />
-              <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/92 p-5 backdrop-blur-md shadow-sm">
+              <div aria-hidden="true" className="min-h-[34dvh] w-full pointer-events-none" />
+              <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white p-5 shadow-sm">
                 <p className="text-xs sm:text-sm text-[#4a453e] leading-relaxed">
                   Share your timber requirements, architectural door measurements, or custom
                   furniture enquiry. Our team responds directly once project details are received.
@@ -141,7 +141,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
           ) : (
             <>
               {/* Dedicated open upper-left viewport stage for BrandRevealScene */}
-              <div aria-hidden="true" className="hidden lg:block min-h-[270px] xl:min-h-[320px] pointer-events-none" />
+              <div aria-hidden="true" className="hidden lg:block min-h-[290px] xl:min-h-[340px] pointer-events-none" />
 
               <EditorialReveal>
                 <div className="rounded-3xl border border-[#1a1a1a]/10 bg-white/90 p-6 xl:p-8 backdrop-blur-md shadow-[0_16px_45px_rgba(26,26,26,0.06)]">
@@ -231,9 +231,9 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
           )}
         </div>
 
-        {/* Right side: Get a Quote Form on Crisp White Elevation */}
-        <div className="lg:col-span-7 pointer-events-auto">
-          <div className="rounded-3xl border border-[#1a1a1a]/10 bg-white/95 p-6 sm:p-10 backdrop-blur-xl shadow-[0_24px_75px_rgba(26,26,26,0.08)]">
+        {/* Right side: Get a Quote Form on Solid Crisp White Elevation */}
+        <div className="lg:col-span-6 pointer-events-auto">
+          <div className="rounded-3xl border border-[#1a1a1a]/10 bg-white p-6 sm:p-10 shadow-[0_24px_75px_rgba(26,26,26,0.08)]">
             <h3 className="font-display text-3xl sm:text-4xl text-[#1a1a1a]">
               Get a Quote
             </h3>
