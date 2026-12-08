@@ -37,8 +37,8 @@ export function WardrobeAssemblyScene({
       <WoodenWardrobe
         species="hardwood"
         stateRef={stateRef}
-        position={[0.4, -0.45, 0]}
-        scale={1.06}
+        position={[0, -0.45, 0]}
+        scale={1.02}
       />
     </group>
   );

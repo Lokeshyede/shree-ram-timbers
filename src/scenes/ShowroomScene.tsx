@@ -40,13 +40,13 @@ export function ShowroomScene({
     []
   );
 
-  const focusPositions: [number, number, number][] = [
-    [0, 0.02, 0.2],       // Table
-    [-1.45, 0.02, 0.35],  // Chair
-    [-3.25, 0.02, -2.0],  // Door
-    [3.15, 0.02, -1.2],   // Bed
-    [0.5, 0.02, -3.1],    // Wardrobe
-    [-1.85, 0.02, -2.85], // Shelf
+  const ringPositions: [number, number, number][] = [
+    [0, 0.02, 0.25],       // Table
+    [-1.4, 0.02, 0.4],     // Chair
+    [-2.75, 0.02, -1.75],  // Door
+    [2.65, 0.02, -1.15],   // Bed
+    [0.45, 0.02, -2.75],   // Wardrobe
+    [-1.65, 0.02, -2.55],  // Shelf
   ];
 
   useFrame((_, delta) => {
@@ -56,7 +56,7 @@ export function ShowroomScene({
     if (!rootRef.current.visible) return;
 
     const focusIdx = timelineState.showroomFocusIndex;
-    const target = focusPositions[focusIdx] ?? focusPositions[0];
+    const target = ringPositions[focusIdx] ?? ringPositions[0];
 
     if (ringRef.current) {
       const s = Math.min(1, delta * 6.5);
@@ -84,27 +84,27 @@ export function ShowroomScene({
       <mesh
         ref={ringRef}
         rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0.015, 0.2]}
+        position={[0, 0.015, 0.25]}
       >
-        <ringGeometry args={[1.05, 1.13, 48]} />
+        <ringGeometry args={[1.0, 1.08, 48]} />
         <meshBasicMaterial color="#a67c52" transparent opacity={0.78} />
       </mesh>
 
       {/* Architectural Slatted Timber Backdrop Wall */}
-      {Array.from({ length: 18 }).map((_, i) => (
+      {Array.from({ length: 16 }).map((_, i) => (
         <mesh
           key={`wall-slat-${i}`}
           geometry={slatGeo}
           material={slatMat}
-          position={[(i - 8.5) * 0.56, 1.8, -4.3]}
+          position={[(i - 7.5) * 0.56, 1.8, -3.9]}
           receiveShadow
         />
       ))}
 
       {/* 0: Wooden Table */}
       <group
-        position={[0, 0, 0.2]}
-        scale={0.72}
+        position={[0, 0, 0.25]}
+        scale={0.7}
         onClick={handleSelect(0)}
         onPointerOver={() => {
           document.body.style.cursor = 'pointer';
@@ -118,7 +118,7 @@ export function ShowroomScene({
 
       {/* 1: Wooden Chair */}
       <group
-        position={[-1.45, 0, 0.35]}
+        position={[-1.4, 0, 0.4]}
         rotation={[0, 0.55, 0]}
         scale={0.82}
         onClick={handleSelect(1)}
@@ -134,9 +134,9 @@ export function ShowroomScene({
 
       {/* 2: Architectural Wooden Door */}
       <group
-        position={[-3.25, 0, -2.0]}
-        rotation={[0, 0.45, 0]}
-        scale={0.85}
+        position={[-2.75, 0, -1.75]}
+        rotation={[0, 0.42, 0]}
+        scale={0.82}
         onClick={handleSelect(2)}
         onPointerOver={() => {
           document.body.style.cursor = 'pointer';
@@ -150,9 +150,9 @@ export function ShowroomScene({
 
       {/* 3: Wooden Bed */}
       <group
-        position={[3.15, 0, -1.2]}
-        rotation={[0, -0.45, 0]}
-        scale={0.75}
+        position={[2.65, 0, -1.15]}
+        rotation={[0, -0.42, 0]}
+        scale={0.72}
         onClick={handleSelect(3)}
         onPointerOver={() => {
           document.body.style.cursor = 'pointer';
@@ -166,9 +166,9 @@ export function ShowroomScene({
 
       {/* 4: Wooden Wardrobe */}
       <group
-        position={[0.5, 0, -3.1]}
+        position={[0.45, 0, -2.75]}
         rotation={[0, -0.1, 0]}
-        scale={0.84}
+        scale={0.82}
         onClick={handleSelect(4)}
         onPointerOver={() => {
           document.body.style.cursor = 'pointer';
@@ -182,9 +182,9 @@ export function ShowroomScene({
 
       {/* 5: Wooden Display Shelf */}
       <group
-        position={[-1.85, 0, -2.85]}
+        position={[-1.65, 0, -2.55]}
         rotation={[0, 0.25, 0]}
-        scale={0.88}
+        scale={0.85}
         onClick={handleSelect(5)}
         onPointerOver={() => {
           document.body.style.cursor = 'pointer';

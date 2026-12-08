@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { getBeveledTimberGeometry } from './BeveledWoodGeometry';
 import { useWoodMaterial } from '../materials/WoodMaterial';
 import { easeInOutCubic, easeOutCubic, lerp, rangeProgress } from '../animations/assemblyTimeline';
+import { timelineState } from '../animations/scrollController';
 import type { WoodSpeciesId } from '../types';
 
 export interface BedAnimState {
@@ -76,6 +77,7 @@ export function WoodenBed({
     const railsIn = easeOutCubic(rangeProgress(assembly, 0.22, 0.46));
     const boardsIn = easeOutCubic(rangeProgress(assembly, 0.68, 0.94));
     const exitBoost = easeInOutCubic(explosion);
+    const sp = stateRef ? timelineState.explodeSpreadScale : 1;
 
     // 1. Corner Posts
     const postTargets: [number, number, number][] = [
@@ -93,11 +95,16 @@ export function WoodenBed({
     postTargets.forEach((t, i) => {
       const m = postRefs.current[i];
       if (!m) return;
-      const sc = postScatter[i];
+      const rawSc = postScatter[i];
+      const sc: [number, number, number] = [
+        t[0] + (rawSc[0] - t[0]) * sp,
+        rawSc[1],
+        t[2] + (rawSc[2] - t[2]) * sp,
+      ];
       m.position.set(
-        lerp(lerp(sc[0], t[0], postsIn), sc[0] * 1.28, exitBoost),
+        lerp(lerp(sc[0], t[0], postsIn), t[0] + (rawSc[0] * 1.28 - t[0]) * sp, exitBoost),
         lerp(lerp(sc[1], t[1], postsIn), sc[1] + 0.48, exitBoost),
-        lerp(lerp(sc[2], t[2], postsIn), sc[2] * 1.28, exitBoost)
+        lerp(lerp(sc[2], t[2], postsIn), t[2] + (rawSc[2] * 1.28 - t[2]) * sp, exitBoost)
       );
       m.rotation.set(
         lerp(0.45, 0, postsIn) + exitBoost * 0.35,

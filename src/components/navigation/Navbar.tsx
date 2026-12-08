@@ -36,6 +36,19 @@ export function Navbar() {
     });
   }, []);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
   const handleNav = (id: SceneId) => {
     setMenuOpen(false);
     if (location.pathname !== '/') {
@@ -49,23 +62,23 @@ export function Navbar() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 pointer-events-none">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
-        <div className="pointer-events-auto relative flex items-center justify-between rounded-full border border-[#1a1a1a]/10 bg-white/88 px-4 py-2.5 sm:px-6 backdrop-blur-md shadow-[0_8px_30px_rgba(26,26,26,0.06)]">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-3">
+        <div className="pointer-events-auto relative flex items-center justify-between gap-2 rounded-full border border-[#1a1a1a]/10 bg-white/90 px-3.5 py-2 sm:px-6 sm:py-2.5 backdrop-blur-md shadow-[0_8px_30px_rgba(26,26,26,0.06)]">
           {/* Brand Logo */}
           <Link
             to="/"
             onClick={() => handleNav('hero')}
-            className="flex items-center gap-3 group focus:outline-none"
+            className="flex min-w-0 items-center gap-2 sm:gap-3 group focus:outline-none"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#a67c52]/40 bg-[#f8f7f4] font-display text-sm font-semibold text-[#54351f] transition group-hover:border-[#54351f]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#a67c52]/40 bg-[#f8f7f4] font-display text-xs sm:text-sm font-semibold text-[#54351f] transition group-hover:border-[#54351f]">
               ST
             </span>
-            <div className="leading-tight">
-              <span className="block font-display text-sm sm:text-base font-semibold tracking-[0.16em] text-[#1a1a1a]">
+            <div className="min-w-0 leading-tight">
+              <span className="block truncate font-display text-[13px] sm:text-base font-semibold tracking-[0.11em] sm:tracking-[0.16em] text-[#1a1a1a]">
                 SHREERAM TIMBERS
               </span>
               {location.pathname === '/' && currentMeta && (
-                <span className="hidden sm:block font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[#a67c52]">
+                <span className="hidden sm:block truncate font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[#a67c52]">
                   {currentMeta.indexLabel} · {currentMeta.navLabel}
                 </span>
               )}
@@ -115,8 +128,9 @@ export function Navbar() {
             <button
               type="button"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
-              className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-[#f8f7f4] text-[#1a1a1a]"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-[#f8f7f4] text-[#1a1a1a] cursor-pointer"
             >
               {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -144,21 +158,28 @@ export function Navbar() {
             className="pointer-events-auto mx-4 mt-2 rounded-2xl border border-[#1a1a1a]/10 bg-white/96 p-5 backdrop-blur-xl lg:hidden shadow-xl"
           >
             <div className="grid grid-cols-2 gap-2.5">
-              {NAV_LINKS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNav(item.id)}
-                  className="rounded-xl border border-[#1a1a1a]/8 bg-[#f8f7f4] px-3.5 py-2.5 text-left text-xs uppercase tracking-[0.14em] text-[#1a1a1a] hover:border-[#a67c52]"
-                >
-                  {item.label}
-                </button>
-              ))}
+              {NAV_LINKS.map((item) => {
+                const isActive = location.pathname === '/' && activeScene === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNav(item.id)}
+                    className={`min-h-[44px] rounded-xl border px-3.5 py-2.5 text-left text-xs uppercase tracking-[0.14em] transition cursor-pointer ${
+                      isActive
+                        ? 'border-[#54351f] bg-[#54351f] text-white font-semibold'
+                        : 'border-[#1a1a1a]/8 bg-[#f8f7f4] text-[#1a1a1a] hover:border-[#a67c52]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
             <button
               type="button"
               onClick={() => handleNav('contact')}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#54351f] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+              className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#54351f] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white cursor-pointer"
             >
               Get a Quote
               <ArrowUpRight className="h-4 w-4" />

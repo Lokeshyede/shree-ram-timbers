@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { GALLERY_ITEMS } from '../../data/gallery';
 import { TIMBER_MAP } from '../../config/timberConfig';
+import { useViewportLayout } from '../../config/responsiveLayout';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { EditorialReveal } from '../motion/EditorialReveal';
 import type { GalleryItem } from '../../types';
@@ -139,21 +140,14 @@ function GalleryArtwork({ item }: { item: GalleryItem }) {
 
 export function GallerySection() {
   const reducedMotion = usePrefersReducedMotion();
+  const { layoutMode } = useViewportLayout();
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
-  );
+  const isDesktopSplit = layoutMode === 'desktop-split';
 
   useEffect(() => {
-    const onResize = () => setIsDesktop(window.innerWidth >= 768);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  useEffect(() => {
-    if (!isDesktop || reducedMotion || !sectionRef.current || !trackRef.current) {
+    if (!isDesktopSplit || reducedMotion || !sectionRef.current || !trackRef.current) {
       if (trackRef.current) trackRef.current.style.transform = '';
       return;
     }
@@ -176,7 +170,7 @@ export function GallerySection() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [isDesktop, reducedMotion]);
+  }, [isDesktopSplit, reducedMotion]);
 
   useEffect(() => {
     if (lightboxIdx === null) return;
@@ -193,7 +187,7 @@ export function GallerySection() {
     return () => window.removeEventListener('keydown', onKey);
   }, [lightboxIdx]);
 
-  const useHorizontal = isDesktop && !reducedMotion;
+  const useHorizontal = isDesktopSplit && !reducedMotion;
   const activeLightbox = lightboxIdx !== null ? GALLERY_ITEMS[lightboxIdx] : null;
 
   return (
@@ -201,8 +195,8 @@ export function GallerySection() {
       ref={sectionRef}
       id="gallery"
       data-scene-id="gallery"
-      className={`relative z-10 border-t border-[#1a1a1a]/8 bg-[#f8f7f4] ${
-        useHorizontal ? 'min-h-[240vh]' : 'py-20'
+      className={`relative z-10 border-t border-[#1a1a1a]/8 bg-[#f8f7f4] scroll-mt-16 ${
+        useHorizontal ? 'min-h-[240vh]' : 'py-16 sm:py-24'
       }`}
     >
       <div
@@ -277,13 +271,13 @@ export function GallerySection() {
           role="dialog"
           aria-modal="true"
           aria-label={activeLightbox.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#f8f7f4]/92 p-4 backdrop-blur-xl"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#f8f7f4]/92 p-3 sm:p-5 overflow-y-auto backdrop-blur-xl"
         >
           <button
             type="button"
             aria-label="Close lightbox"
             onClick={() => setLightboxIdx(null)}
-            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
+            className="fixed right-3 top-3 sm:right-5 sm:top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
           >
             <X className="h-5 w-5" />
           </button>
@@ -296,28 +290,54 @@ export function GallerySection() {
                 i === null ? null : (i - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
               )
             }
-            className="hidden sm:flex absolute left-6 h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
+            className="hidden md:flex absolute left-6 h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <div className="max-w-4xl w-full overflow-hidden rounded-3xl border border-[#1a1a1a]/12 bg-white shadow-[0_28px_80px_rgba(26,26,26,0.12)]">
+          <div className="max-w-4xl w-full max-h-[90dvh] overflow-y-auto rounded-3xl border border-[#1a1a1a]/12 bg-white shadow-[0_28px_80px_rgba(26,26,26,0.12)]">
             <div className="aspect-[16/10] w-full">
               <GalleryArtwork item={activeLightbox} />
             </div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#1a1a1a]/8 p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#1a1a1a]/8 p-4 sm:p-6">
               <div>
                 <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#a67c52]">
                   {activeLightbox.category}
                 </span>
-                <h3 className="mt-1 font-display text-3xl text-[#1a1a1a]">
+                <h3 className="mt-1 font-display text-2xl sm:text-3xl text-[#1a1a1a]">
                   {activeLightbox.title}
                 </h3>
-                <p className="mt-1 text-sm text-[#5a544c]">{activeLightbox.caption}</p>
+                <p className="mt-1 text-xs sm:text-sm text-[#5a544c]">{activeLightbox.caption}</p>
               </div>
-              <span className="font-mono-tech text-xs text-[#54351f] shrink-0">
-                {(lightboxIdx ?? 0) + 1} / {GALLERY_ITEMS.length}
-              </span>
+              <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                <div className="flex md:hidden items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Previous image"
+                    onClick={() =>
+                      setLightboxIdx((i) =>
+                        i === null ? null : (i - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
+                      )
+                    }
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-[#f8f7f4] text-[#1a1a1a]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next image"
+                    onClick={() =>
+                      setLightboxIdx((i) => (i === null ? null : (i + 1) % GALLERY_ITEMS.length))
+                    }
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-[#f8f7f4] text-[#1a1a1a]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+                <span className="font-mono-tech text-xs text-[#54351f]">
+                  {(lightboxIdx ?? 0) + 1} / {GALLERY_ITEMS.length}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -327,7 +347,7 @@ export function GallerySection() {
             onClick={() =>
               setLightboxIdx((i) => (i === null ? null : (i + 1) % GALLERY_ITEMS.length))
             }
-            className="hidden sm:flex absolute right-6 h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
+            className="hidden md:flex absolute right-6 h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

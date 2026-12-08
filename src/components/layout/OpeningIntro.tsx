@@ -65,7 +65,7 @@ export function OpeningIntro({ onComplete }: OpeningIntroProps) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="font-display wood-mask-text text-4xl sm:text-6xl md:text-7xl font-semibold tracking-[0.14em] uppercase"
+            className="font-display wood-mask-text text-[clamp(1.85rem,7.5vw,4.5rem)] font-semibold tracking-[0.12em] uppercase"
           >
             SHREERAM TIMBERS
           </motion.h1>
@@ -74,7 +74,7 @@ export function OpeningIntro({ onComplete }: OpeningIntroProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.9 }}
             transition={{ duration: 0.6, delay: 0.55 }}
-            className="mt-4 font-mono-tech text-xs tracking-[0.28em] uppercase text-[#a67c52]"
+            className="mt-4 font-mono-tech text-[11px] sm:text-xs tracking-[0.22em] sm:tracking-[0.28em] uppercase text-[#a67c52]"
           >
             From Nature to Masterpiece
           </motion.p>
@@ -82,7 +82,7 @@ export function OpeningIntro({ onComplete }: OpeningIntroProps) {
           <button
             type="button"
             onClick={handleSkip}
-            className="mt-10 rounded-full border border-[#1a1a1a]/15 bg-[#f8f7f4] px-5 py-2 text-xs tracking-[0.18em] uppercase text-[#1a1a1a]/75 transition hover:border-[#54351f] hover:text-[#54351f] focus:outline-none focus:ring-2 focus:ring-[#a67c52] cursor-pointer"
+            className="mt-8 sm:mt-10 min-h-[44px] rounded-full border border-[#1a1a1a]/15 bg-[#f8f7f4] px-5 py-2 text-xs tracking-[0.18em] uppercase text-[#1a1a1a]/75 transition hover:border-[#54351f] hover:text-[#54351f] focus:outline-none focus:ring-2 focus:ring-[#a67c52] cursor-pointer"
           >
             Skip Intro
           </button>

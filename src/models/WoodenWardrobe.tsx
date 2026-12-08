@@ -5,6 +5,7 @@ import { getBeveledTimberGeometry } from './BeveledWoodGeometry';
 import { useWoodMaterial } from '../materials/WoodMaterial';
 import { getBrushedBrassMaterial } from '../materials/WoodTextureGenerator';
 import { easeInOutCubic, easeOutCubic, lerp, rangeProgress } from '../animations/assemblyTimeline';
+import { timelineState } from '../animations/scrollController';
 import type { WoodSpeciesId } from '../types';
 
 export interface WardrobeAnimState {
@@ -99,11 +100,12 @@ export function WoodenWardrobe({
     const swing = easeInOutCubic(openAmt) * (1 - exitBoost);
 
     // Side Gables [-0.685, +0.685]
+    const sp = stateRef ? timelineState.explodeSpreadScale : 1;
     [-0.685, 0.685].forEach((tx, i) => {
       const m = sideRefs.current[i];
       if (!m) return;
       m.position.set(
-        lerp(lerp(tx * 1.55, tx, sidesUp), tx * 1.85, exitBoost),
+        lerp(lerp(tx + tx * 0.55 * sp, tx, sidesUp), tx + tx * 0.85 * sp, exitBoost),
         lerp(lerp(0.65, 1.165, sidesUp), 1.45, exitBoost),
         lerp(0, (i === 0 ? -0.35 : 0.35), exitBoost)
       );

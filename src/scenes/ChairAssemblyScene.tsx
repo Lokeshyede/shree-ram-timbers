@@ -30,8 +30,8 @@ export function ChairAssemblyScene({
       <WoodenChair
         species="hardwood"
         stateRef={stateRef}
-        position={[0.45, -0.45, 0]}
-        scale={1.55}
+        position={[0, -0.45, 0]}
+        scale={1.48}
       />
     </group>
   );

@@ -36,7 +36,7 @@ export function CatalogueSection({
     <section
       id="catalogue"
       data-scene-id="catalogue"
-      className="relative z-10 border-t border-[#1a1a1a]/8 bg-white py-24 sm:py-32 px-4 sm:px-6 lg:px-8"
+      className="relative z-10 border-t border-[#1a1a1a]/8 bg-white py-20 sm:py-28 px-4 sm:px-6 lg:px-8 scroll-mt-16"
     >
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -44,7 +44,7 @@ export function CatalogueSection({
             <span className="font-mono-tech text-[11px] tracking-[0.24em] uppercase text-[#a67c52]">
               11 · Product Catalogue
             </span>
-            <h2 className="mt-3 font-display text-4xl sm:text-6xl font-medium text-[#1a1a1a]">
+            <h2 className="mt-3 font-display text-3xl sm:text-5xl lg:text-6xl font-medium text-[#1a1a1a]">
               Timber &amp; Furniture{' '}
               <span className="italic text-[#a67c52]">Concepts.</span>
             </h2>
@@ -54,8 +54,12 @@ export function CatalogueSection({
             </p>
           </EditorialReveal>
 
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Product Categories">
+          {/* Category Filter Pills — horizontally scrollable on small mobile, wrapping on larger screens */}
+          <div
+            className="flex gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap"
+            role="tablist"
+            aria-label="Product Categories"
+          >
             {CATEGORIES.map((cat) => {
               const active = cat === category;
               return (
@@ -65,7 +69,7 @@ export function CatalogueSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCategory(cat)}
-                  className={`rounded-full px-4 py-2 text-xs uppercase tracking-[0.12em] transition cursor-pointer ${
+                  className={`min-h-[42px] shrink-0 rounded-full px-4 py-2 text-xs uppercase tracking-[0.12em] transition cursor-pointer ${
                     active
                       ? 'bg-[#54351f] text-white font-medium shadow-xs'
                       : 'border border-[#1a1a1a]/12 bg-[#f8f7f4] text-[#1a1a1a]/80 hover:border-[#a67c52]'

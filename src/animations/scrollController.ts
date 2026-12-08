@@ -4,9 +4,11 @@ import { SCENE_SEQUENCE } from '../config/sceneConfig';
 import type { SceneId } from '../types';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export interface ScrollUIState {
   activeScene: SceneId;
+  activeSceneProgress: number;
   selectedSpeciesIndex: number;
   craftsmanshipStage: number;
   showroomFocusIndex: number;
@@ -27,6 +29,7 @@ export interface TimelineMutableState {
   mouseY: number;
   introProgress: number;
   webglPaused: boolean;
+  explodeSpreadScale: number;
 }
 
 const initialProgressMap = (): Record<SceneId, number> => ({
@@ -58,10 +61,12 @@ export const timelineState: TimelineMutableState = {
   mouseY: 0,
   introProgress: 1,
   webglPaused: false,
+  explodeSpreadScale: 1,
 };
 
 let uiState: ScrollUIState = {
   activeScene: 'hero',
+  activeSceneProgress: 0,
   selectedSpeciesIndex: 0,
   craftsmanshipStage: 0,
   showroomFocusIndex: 0,
@@ -133,14 +138,50 @@ export function scrollToScene(sceneId: SceneId) {
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+export function refreshScrollTriggers() {
+  ScrollTrigger.refresh();
+}
+
 export function registerScrollController(): () => void {
   const triggers: ScrollTrigger[] = [];
   const masterTl = gsap.timeline({ paused: true });
 
-  // Add named timeline labels matching every scene chapter
   SCENE_SEQUENCE.forEach((scene, idx) => {
     masterTl.addLabel(scene.id, idx / Math.max(1, SCENE_SEQUENCE.length - 1));
   });
+
+  // Fallback helper for ultra-fast scroll jumps: resolve active section at viewport center
+  const syncActiveSectionFallback = () => {
+    const probeY = window.innerHeight * 0.45;
+    let foundId: SceneId = 'hero';
+    for (let i = 0; i < SCENE_SEQUENCE.length; i++) {
+      const s = SCENE_SEQUENCE[i];
+      const el = document.querySelector(`[data-scene-id="${s.id}"]`) as HTMLElement | null;
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom >= probeY) {
+        foundId = s.id;
+        break;
+      }
+      if (rect.top <= probeY) {
+        foundId = s.id;
+      }
+    }
+
+    const activeChanged = timelineState.activeScene !== foundId;
+    const progressChanged =
+      Math.abs((timelineState.sceneProgress[foundId] ?? 0) - uiState.activeSceneProgress) > 0.03;
+
+    if (activeChanged || progressChanged) {
+      timelineState.activeScene = foundId;
+      uiState = {
+        ...uiState,
+        activeScene: foundId,
+        activeSceneProgress: timelineState.sceneProgress[foundId] ?? 0,
+      };
+      notifyUI();
+    }
+  };
 
   // Global document scroll progress tracker
   const masterTrigger = ScrollTrigger.create({
@@ -149,6 +190,7 @@ export function registerScrollController(): () => void {
     onUpdate: (self) => {
       timelineState.masterProgress = self.progress;
       progressBarSubscribers.forEach((fn) => fn(self.progress));
+      syncActiveSectionFallback();
     },
   });
   triggers.push(masterTrigger);
@@ -158,30 +200,21 @@ export function registerScrollController(): () => void {
     const el = document.querySelector(`[data-scene-id="${scene.id}"]`) as HTMLElement | null;
     if (!el) return;
 
-    const start =
-      scene.id === 'hero'
-        ? 'top top'
-        : 'top 35%';
-    const end =
-      scene.id === 'contact'
-        ? 'bottom bottom'
-        : 'bottom 35%';
+    const start = scene.id === 'hero' ? 'top top' : 'top 45%';
+    const end = scene.id === 'contact' ? 'bottom bottom' : 'bottom 45%';
 
     const st = ScrollTrigger.create({
       trigger: el,
       start,
       end,
       scrub: true,
+      invalidateOnRefresh: true,
       onUpdate: (self) => {
         timelineState.sceneProgress[scene.id] = self.progress;
 
-        // Drive sub-stages smoothly when scrolling inside multi-stage sections
         if (self.isActive) {
-          if (timelineState.activeScene !== scene.id) {
-            timelineState.activeScene = scene.id;
-            uiState = { ...uiState, activeScene: scene.id };
-            notifyUI();
-          }
+          const prevScene = timelineState.activeScene;
+          timelineState.activeScene = scene.id;
 
           if (scene.id === 'collection') {
             const idx = Math.min(4, Math.floor(self.progress * 5));
@@ -193,36 +226,78 @@ export function registerScrollController(): () => void {
             const focus = Math.min(5, Math.floor(self.progress * 6));
             setShowroomFocusIndex(focus);
           }
+
+          if (
+            prevScene !== scene.id ||
+            Math.abs(uiState.activeSceneProgress - self.progress) > 0.035
+          ) {
+            uiState = {
+              ...uiState,
+              activeScene: scene.id,
+              activeSceneProgress: self.progress,
+            };
+            notifyUI();
+          }
         }
       },
       onEnter: () => {
         timelineState.activeScene = scene.id;
-        if (uiState.activeScene !== scene.id) {
-          uiState = { ...uiState, activeScene: scene.id };
-          notifyUI();
-        }
+        uiState = {
+          ...uiState,
+          activeScene: scene.id,
+          activeSceneProgress: timelineState.sceneProgress[scene.id] ?? 0,
+        };
+        notifyUI();
       },
       onEnterBack: () => {
         timelineState.activeScene = scene.id;
-        if (uiState.activeScene !== scene.id) {
-          uiState = { ...uiState, activeScene: scene.id };
-          notifyUI();
-        }
+        uiState = {
+          ...uiState,
+          activeScene: scene.id,
+          activeSceneProgress: timelineState.sceneProgress[scene.id] ?? 1,
+        };
+        notifyUI();
       },
     });
     triggers.push(st);
   });
 
   const onMouseMove = (e: MouseEvent) => {
-    timelineState.mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-    timelineState.mouseY = -((e.clientY / window.innerHeight) * 2 - 1);
+    timelineState.mouseX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    timelineState.mouseY = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
+  };
+
+  // Refresh ScrollTrigger deterministically when viewport width or orientation changes
+  let lastWidth = window.innerWidth;
+  let refreshTimer = 0;
+  const onViewportChange = () => {
+    if (Math.abs(window.innerWidth - lastWidth) > 1) {
+      lastWidth = window.innerWidth;
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    }
+  };
+  const onOrientation = () => {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(() => {
+      lastWidth = window.innerWidth;
+      ScrollTrigger.refresh();
+    }, 180);
   };
 
   window.addEventListener('mousemove', onMouseMove, { passive: true });
-  ScrollTrigger.refresh();
+  window.addEventListener('resize', onViewportChange, { passive: true });
+  window.addEventListener('orientationchange', onOrientation, { passive: true });
+
+  // Double-rAF initial refresh after lazy DOM sections settle
+  const initRefresh = window.setTimeout(() => ScrollTrigger.refresh(), 80);
 
   return () => {
+    window.clearTimeout(refreshTimer);
+    window.clearTimeout(initRefresh);
     window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('resize', onViewportChange);
+    window.removeEventListener('orientationchange', onOrientation);
     triggers.forEach((t) => t.kill());
     masterTl.kill();
   };

@@ -28,8 +28,8 @@ export function BrandRevealScene({
   });
 
   return (
-    <group ref={groupRef} position={[-1.4, 0.35, -0.4]}>
-      <BrandSymbol species="hardwood" stateRef={stateRef} scale={0.78} />
+    <group ref={groupRef} position={[0, 0.22, 0]}>
+      <BrandSymbol species="hardwood" stateRef={stateRef} scale={0.76} />
     </group>
   );
 }

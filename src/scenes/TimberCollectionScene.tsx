@@ -91,6 +91,7 @@ export function TimberCollectionScene({
     const t = reducedMotion ? 0 : clock.getElapsedTime();
     const smooth = Math.min(1, delta * 5.5);
 
+    const sp = timelineState.explodeSpreadScale;
     TIMBER_SPECIES.forEach((_, idx) => {
       const grp = specimenRefs.current[idx];
       if (!grp) return;
@@ -98,11 +99,11 @@ export function TimberCollectionScene({
       const offsetFromActive = idx - activeIdx;
       const isFocused = idx === activeIdx;
 
-      // Active sample zooms cleanly into right-center showcase; previous samples drift off left/back
-      const targetX = isFocused ? -0.95 : -0.95 + offsetFromActive * 1.95;
-      const targetY = isFocused ? 0.15 : -0.35 - Math.abs(offsetFromActive) * 0.25;
-      const targetZ = isFocused ? 1.45 : -1.2 - Math.abs(offsetFromActive) * 0.85;
-      const targetScale = isFocused ? 1.18 : 0.72;
+      // Active sample centers cleanly at x=0 inside open viewport stage; neighbors fan symmetrically
+      const targetX = isFocused ? 0 : offsetFromActive * (1.85 * sp);
+      const targetY = isFocused ? 0.12 : -0.32 - Math.abs(offsetFromActive) * 0.22;
+      const targetZ = isFocused ? 1.35 : -1.25 - Math.abs(offsetFromActive) * 0.85;
+      const targetScale = isFocused ? 1.16 : 0.7;
 
       grp.position.x = lerp(grp.position.x, targetX, smooth);
       grp.position.y = lerp(

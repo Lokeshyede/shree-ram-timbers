@@ -1,10 +1,23 @@
 import type { SceneId } from '../types';
 
+export interface SceneBoundingBox {
+  /** Safe total width in world meters spanning assembled & exploded stages */
+  w: number;
+  /** Safe total height in world meters */
+  h: number;
+  /** Safe total depth in world meters */
+  d: number;
+  /** Vertical world center to focus inside the active viewport stage */
+  cy: number;
+}
+
 export interface SceneMeta {
   id: SceneId;
   indexLabel: string;
   navLabel: string;
   title: string;
+  cardSide: 'left' | 'right' | 'center' | 'split';
+  bounds: SceneBoundingBox;
   cameraPosition: [number, number, number];
   cameraTarget: [number, number, number];
   bgColor: string;
@@ -20,8 +33,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '01',
     navLabel: 'Raw Timber',
     title: 'From Nature to Masterpiece.',
-    cameraPosition: [0.4, 0.65, 7.6],
-    cameraTarget: [0, 0.05, 0],
+    cardSide: 'left',
+    bounds: { w: 4.8, h: 2.7, d: 2.8, cy: 0.35 },
+    cameraPosition: [0.35, 0.72, 7.2],
+    cameraTarget: [0, 0.35, 0],
     bgColor: '#ffffff',
     ambientIntensity: 0.85,
     keyLightIntensity: 1.95,
@@ -33,8 +48,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '02',
     navLabel: 'Nature to Timber',
     title: 'Rooted in Nature. Defined by Quality.',
-    cameraPosition: [-1.8, 0.9, 6.2],
-    cameraTarget: [0.45, 0.05, 0],
+    cardSide: 'left',
+    bounds: { w: 3.1, h: 2.3, d: 1.8, cy: 0.22 },
+    cameraPosition: [-1.45, 0.85, 5.8],
+    cameraTarget: [0, 0.22, 0],
     bgColor: '#f8f7f4',
     ambientIntensity: 0.85,
     keyLightIntensity: 2.0,
@@ -46,8 +63,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '03',
     navLabel: 'Timber Collection',
     title: 'Curated Timber Species',
-    cameraPosition: [0, 0.55, 5.9],
-    cameraTarget: [-0.35, 0.05, 0],
+    cardSide: 'right',
+    bounds: { w: 3.1, h: 1.85, d: 1.8, cy: 0.12 },
+    cameraPosition: [0.15, 0.62, 5.4],
+    cameraTarget: [0, 0.12, 0],
     bgColor: '#ffffff',
     ambientIntensity: 0.88,
     keyLightIntensity: 2.1,
@@ -59,8 +78,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '04',
     navLabel: 'Wooden Table',
     title: 'Crafted from Nature.',
-    cameraPosition: [3.2, 1.95, 5.2],
-    cameraTarget: [0, 0.15, 0],
+    cardSide: 'left',
+    bounds: { w: 3.55, h: 2.25, d: 2.55, cy: 0.32 },
+    cameraPosition: [2.85, 1.85, 4.9],
+    cameraTarget: [0, 0.32, 0],
     bgColor: '#f8f7f4',
     ambientIntensity: 0.85,
     keyLightIntensity: 2.15,
@@ -72,8 +93,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '05',
     navLabel: 'Wooden Chair',
     title: 'Designed for Everyday Elegance.',
-    cameraPosition: [-2.6, 1.45, 4.4],
-    cameraTarget: [0.25, 0.25, 0],
+    cardSide: 'right',
+    bounds: { w: 2.45, h: 2.15, d: 2.2, cy: 0.35 },
+    cameraPosition: [-2.45, 1.45, 4.25],
+    cameraTarget: [0, 0.35, 0],
     bgColor: '#ffffff',
     ambientIntensity: 0.85,
     keyLightIntensity: 2.05,
@@ -85,8 +108,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '06',
     navLabel: 'Wooden Door',
     title: 'Open the Door to Timeless Quality.',
-    cameraPosition: [0.55, 0.85, 5.2],
-    cameraTarget: [0, 0.72, 0],
+    cardSide: 'left',
+    bounds: { w: 2.65, h: 2.85, d: 1.85, cy: 0.65 },
+    cameraPosition: [0.5, 0.92, 5.2],
+    cameraTarget: [0, 0.65, 0],
     bgColor: '#f8f7f4',
     ambientIntensity: 0.85,
     keyLightIntensity: 2.1,
@@ -98,7 +123,9 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '07',
     navLabel: 'Wooden Bed',
     title: 'Built for Comfort. Made to Last.',
-    cameraPosition: [3.4, 2.25, 5.6],
+    cardSide: 'left',
+    bounds: { w: 3.45, h: 2.1, d: 3.45, cy: 0.28 },
+    cameraPosition: [3.2, 2.2, 5.3],
     cameraTarget: [0, 0.28, 0],
     bgColor: '#ffffff',
     ambientIntensity: 0.85,
@@ -111,8 +138,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '08',
     navLabel: 'Wardrobe',
     title: 'Precision in Every Detail.',
-    cameraPosition: [-2.8, 1.45, 5.6],
-    cameraTarget: [0.25, 0.78, 0],
+    cardSide: 'right',
+    bounds: { w: 3.15, h: 2.65, d: 2.25, cy: 0.65 },
+    cameraPosition: [-2.55, 1.42, 5.2],
+    cameraTarget: [0, 0.65, 0],
     bgColor: '#f8f7f4',
     ambientIntensity: 0.88,
     keyLightIntensity: 2.1,
@@ -124,8 +153,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '09',
     navLabel: 'Craftsmanship',
     title: 'From Raw Form to Refined Joinery',
-    cameraPosition: [0.2, 1.1, 5.0],
-    cameraTarget: [0.15, 0.2, 0],
+    cardSide: 'left',
+    bounds: { w: 2.75, h: 1.85, d: 1.75, cy: 0.15 },
+    cameraPosition: [0.2, 1.0, 4.9],
+    cameraTarget: [0, 0.15, 0],
     bgColor: '#ffffff',
     ambientIntensity: 0.85,
     keyLightIntensity: 2.0,
@@ -137,8 +168,10 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '10',
     navLabel: '3D Showroom',
     title: 'White Studio 3D Showroom',
-    cameraPosition: [0, 2.5, 9.2],
-    cameraTarget: [0, 0.75, 0],
+    cardSide: 'center',
+    bounds: { w: 6.4, h: 2.4, d: 4.5, cy: 0.55 },
+    cameraPosition: [0, 2.45, 9.0],
+    cameraTarget: [0, 0.55, 0],
     bgColor: '#f8f7f4',
     ambientIntensity: 0.92,
     keyLightIntensity: 2.15,
@@ -150,6 +183,8 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '11',
     navLabel: 'Catalogue',
     title: 'Timber & Furniture Collection',
+    cardSide: 'center',
+    bounds: { w: 6.4, h: 2.4, d: 4.5, cy: 0.5 },
     cameraPosition: [0, 2.9, 11.5],
     cameraTarget: [0, 0.5, 0],
     bgColor: '#ffffff',
@@ -163,6 +198,8 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '12',
     navLabel: 'Gallery',
     title: 'Textures & Visual Studies',
+    cardSide: 'center',
+    bounds: { w: 5.5, h: 2.2, d: 3.5, cy: 0.4 },
     cameraPosition: [0, 1.6, 10.5],
     cameraTarget: [0, 0.4, 0],
     bgColor: '#f8f7f4',
@@ -176,7 +213,9 @@ export const SCENE_SEQUENCE: SceneMeta[] = [
     indexLabel: '13',
     navLabel: 'Contact',
     title: "Let's Build Something Timeless.",
-    cameraPosition: [0, 0.35, 6.1],
+    cardSide: 'split',
+    bounds: { w: 3.8, h: 2.2, d: 2.0, cy: 0.22 },
+    cameraPosition: [0, 0.42, 5.8],
     cameraTarget: [0, 0.22, 0],
     bgColor: '#ffffff',
     ambientIntensity: 0.88,

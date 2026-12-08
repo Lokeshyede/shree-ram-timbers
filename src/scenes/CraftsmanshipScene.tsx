@@ -75,7 +75,7 @@ export function CraftsmanshipScene({
   });
 
   return (
-    <group ref={rootRef} position={[0.6, 0.25, 0]}>
+    <group ref={rootRef} position={[0, 0.15, 0]}>
       {/* Stage 0: Timber Selection (Raw Log) */}
       <group
         ref={(el) => {

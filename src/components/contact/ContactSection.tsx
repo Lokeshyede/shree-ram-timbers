@@ -12,6 +12,7 @@ import {
 import { businessConfig, hasAnyDirectContact } from '../../config/businessConfig';
 import { TIMBER_SPECIES } from '../../config/timberConfig';
 import { PRODUCTS } from '../../data/products';
+import { useViewportLayout } from '../../config/responsiveLayout';
 import { MagneticButton } from '../motion/MagneticButton';
 import { EditorialReveal } from '../motion/EditorialReveal';
 
@@ -20,6 +21,8 @@ interface ContactSectionProps {
 }
 
 export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
+  const { layoutMode } = useViewportLayout();
+  const isPortraitMobile = layoutMode === 'mobile-portrait';
   const [name, setName] = useState('');
   const [contactDetail, setContactDetail] = useState('');
   const [interest, setInterest] = useState(prefillInterest || 'Seasoned Timber / Custom Quote');
@@ -110,27 +113,54 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
     <section
       id="contact"
       data-scene-id="contact"
-      className="relative min-h-[125vh] flex items-center py-24 sm:py-32 px-4 sm:px-6 lg:px-8 pointer-events-none"
+      className="relative min-h-[120svh] flex items-center py-20 sm:py-28 px-4 sm:px-6 lg:px-8 pointer-events-none scroll-mt-16"
     >
-      <div className="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        {/* Left side showcases the 3D Brand Reveal converging into SHREERAM TIMBERS signage */}
-        <div className="lg:col-span-5 pointer-events-auto">
-          <EditorialReveal>
-            <div className="rounded-3xl border border-[#1a1a1a]/10 bg-white/88 p-7 sm:p-8 backdrop-blur-md shadow-[0_16px_45px_rgba(26,26,26,0.06)]">
-              <span className="font-mono-tech text-[11px] tracking-[0.24em] uppercase text-[#a67c52]">
-                13 · SHREERAM TIMBERS · Brand Reveal
-              </span>
-              <h2 className="mt-3 font-display text-4xl sm:text-6xl font-medium leading-[1.02] text-[#1a1a1a]">
-                Let&apos;s Build Something{' '}
-                <span className="italic text-[#a67c52]">Timeless.</span>
-              </h2>
-              <p className="mt-4 text-sm sm:text-base text-[#4a453e] leading-relaxed">
-                Share your timber requirements, architectural door measurements, or custom
-                furniture enquiry. Our team can respond directly once project details are
-                received.
-              </p>
-            </div>
-          </EditorialReveal>
+      <div className="mx-auto w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+        {/* Left side showcases the open 3D Brand Reveal stage above crisp identity copy */}
+        <div className="lg:col-span-5 flex flex-col justify-between pointer-events-auto">
+          {isPortraitMobile ? (
+            <>
+              <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/92 p-5 backdrop-blur-md shadow-sm">
+                <span className="font-mono-tech text-[10px] tracking-[0.22em] uppercase text-[#a67c52]">
+                  13 · SHREERAM TIMBERS · Brand Reveal
+                </span>
+                <h2 className="mt-1.5 font-display text-[clamp(2rem,8vw,3rem)] font-medium leading-[1.02] text-[#1a1a1a]">
+                  Let&apos;s Build Something{' '}
+                  <span className="italic text-[#a67c52]">Timeless.</span>
+                </h2>
+              </div>
+              {/* Clear unobstructed stage window for rotating 3D wood ST brand emblem */}
+              <div aria-hidden="true" className="min-h-[30dvh] w-full pointer-events-none" />
+              <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/92 p-5 backdrop-blur-md shadow-sm">
+                <p className="text-xs sm:text-sm text-[#4a453e] leading-relaxed">
+                  Share your timber requirements, architectural door measurements, or custom
+                  furniture enquiry. Our team responds directly once project details are received.
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Dedicated open upper-left viewport stage for BrandRevealScene */}
+              <div aria-hidden="true" className="hidden lg:block min-h-[270px] xl:min-h-[320px] pointer-events-none" />
+
+              <EditorialReveal>
+                <div className="rounded-3xl border border-[#1a1a1a]/10 bg-white/90 p-6 xl:p-8 backdrop-blur-md shadow-[0_16px_45px_rgba(26,26,26,0.06)]">
+                  <span className="font-mono-tech text-[11px] tracking-[0.24em] uppercase text-[#a67c52]">
+                    13 · SHREERAM TIMBERS · Brand Reveal
+                  </span>
+                  <h2 className="mt-2 font-display text-4xl xl:text-5xl font-medium leading-[1.02] text-[#1a1a1a]">
+                    Let&apos;s Build Something{' '}
+                    <span className="italic text-[#a67c52]">Timeless.</span>
+                  </h2>
+                  <p className="mt-3 text-sm xl:text-base text-[#4a453e] leading-relaxed">
+                    Share your timber requirements, architectural door measurements, or custom
+                    furniture enquiry. Our team can respond directly once project details are
+                    received.
+                  </p>
+                </div>
+              </EditorialReveal>
+            </>
+          )}
 
           {/* Direct Contacts — rendered strictly only when configured */}
           {showDirectContacts && (
@@ -287,7 +317,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Full name or firm"
-                      className="mt-1.5 w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-base sm:text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
                     />
                   </div>
 
@@ -305,7 +335,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                       value={contactDetail}
                       onChange={(e) => setContactDetail(e.target.value)}
                       placeholder="Your phone number or email"
-                      className="mt-1.5 w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-base sm:text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
@@ -322,7 +352,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                       id="quote-interest"
                       value={interest}
                       onChange={(e) => setInterest(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-sm text-[#1a1a1a] focus:border-[#54351f] focus:bg-white focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-base sm:text-sm text-[#1a1a1a] focus:border-[#54351f] focus:bg-white focus:outline-none"
                     >
                       <option value="Seasoned Timber / Custom Quote">
                         Seasoned Timber / Custom Quote
@@ -353,7 +383,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                       value={dimensions}
                       onChange={(e) => setDimensions(e.target.value)}
                       placeholder="e.g., 6ft x 3ft table, 4 doors"
-                      className="mt-1.5 w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-base sm:text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
@@ -371,7 +401,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Share preferred wood tone, finish expectations, or project timeline..."
-                    className="mt-1.5 w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-base sm:text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
                   />
                 </div>
 

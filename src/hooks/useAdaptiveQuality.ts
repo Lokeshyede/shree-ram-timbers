@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'react';
+import { getViewportInfo, type LayoutMode, type ViewportTier } from '../config/responsiveLayout';
 
 export interface AdaptiveQualityConfig {
+  tier: ViewportTier;
+  layoutMode: LayoutMode;
+  width: number;
+  height: number;
+  aspect: number;
+  isPortrait: boolean;
   isMobile: boolean;
+  isTablet: boolean;
   isLowPower: boolean;
+  fov: number;
+  explodeSpreadScale: number;
   dpr: [number, number];
   shadowMapSize: number;
   particleCount: number;
@@ -14,49 +24,58 @@ export function useAdaptiveQuality(): AdaptiveQualityConfig {
   const [state, setState] = useState<AdaptiveQualityConfig>(() => computeQuality());
 
   useEffect(() => {
-    const onResize = () => setState(computeQuality());
+    let timer = 0;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setState(computeQuality()), 80);
+    };
     window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
   }, []);
 
   return state;
 }
 
 function computeQuality(): AdaptiveQualityConfig {
-  if (typeof window === 'undefined') {
+  const vp = getViewportInfo();
+  const cores = typeof navigator !== 'undefined' ? (navigator.hardwareConcurrency ?? 4) : 4;
+  const isLowPower = cores <= 2;
+
+  if (vp.isMobile) {
     return {
-      isMobile: false,
-      isLowPower: false,
-      dpr: [1, 2],
-      shadowMapSize: 1024,
-      particleCount: 180,
+      ...vp,
+      isLowPower,
+      dpr: vp.width <= 375 ? [1, 1.35] : [1, 1.5],
+      shadowMapSize: isLowPower ? 512 : 768,
+      particleCount: isLowPower ? 28 : 48,
+      textureResolution: isLowPower ? 256 : 384,
+      enableShadows: !isLowPower,
+    };
+  }
+
+  if (vp.isTablet) {
+    return {
+      ...vp,
+      isLowPower,
+      dpr: [1, 1.75],
+      shadowMapSize: isLowPower ? 768 : 1024,
+      particleCount: isLowPower ? 60 : 96,
       textureResolution: 512,
       enableShadows: true,
     };
   }
 
-  const isMobile = window.innerWidth < 768;
-  const cores = navigator.hardwareConcurrency ?? 4;
-  const isLowPower = cores <= 2;
-
-  if (isMobile) {
-    return {
-      isMobile: true,
-      isLowPower,
-      dpr: [1, 1.5],
-      shadowMapSize: 512,
-      particleCount: 55,
-      textureResolution: 256,
-      enableShadows: !isLowPower,
-    };
-  }
-
   return {
-    isMobile: false,
+    ...vp,
     isLowPower,
-    dpr: [1, 2],
+    dpr: vp.width >= 1920 ? [1, 2] : [1, 1.85],
     shadowMapSize: isLowPower ? 1024 : 2048,
-    particleCount: isLowPower ? 90 : 180,
+    particleCount: isLowPower ? 80 : 165,
     textureResolution: 512,
     enableShadows: true,
   };

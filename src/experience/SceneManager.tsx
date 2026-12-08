@@ -51,7 +51,6 @@ export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
     contact: defaultEnvelope(),
   });
 
-  // Individual stable refs passed down so child scenes never re-render when envelopes update
   const heroEnv = useRef(defaultEnvelope());
   const aboutEnv = useRef(defaultEnvelope());
   const collectionEnv = useRef(defaultEnvelope());
@@ -74,8 +73,7 @@ export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
   useFrame((_, delta) => {
     if (timelineState.webglPaused) return;
 
-    // Smoothly damp scroll progress per scene in 60fps loop (zero React re-renders)
-    const damp = reducedMotion ? 1 : Math.min(1, delta * 7.5);
+    const damp = reducedMotion ? 1 : Math.min(1, delta * 8.5);
     SCENE_SEQUENCE.forEach((s) => {
       const target = timelineState.sceneProgress[s.id] ?? 0;
       const prev = timelineState.dampedSceneProgress[s.id] ?? 0;
@@ -101,12 +99,12 @@ export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
   return (
     <>
       <LightingController
-        isMobile={quality.isMobile}
+        quality={quality}
         enableShadows={quality.enableShadows}
         shadowMapSize={quality.shadowMapSize}
         isLowPower={quality.isLowPower}
       />
-      <CameraController isMobile={quality.isMobile} reducedMotion={reducedMotion} />
+      <CameraController quality={quality} reducedMotion={reducedMotion} />
       <DustParticles count={quality.particleCount} reducedMotion={reducedMotion} />
 
       <HeroTimberScene envelopeRef={heroEnv} reducedMotion={reducedMotion} />

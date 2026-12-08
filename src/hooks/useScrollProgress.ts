@@ -4,6 +4,7 @@ import { subscribeScrollUI, type ScrollUIState } from '../animations/scrollContr
 export function useScrollUI(): ScrollUIState {
   const [state, setState] = useState<ScrollUIState>({
     activeScene: 'hero',
+    activeSceneProgress: 0,
     selectedSpeciesIndex: 0,
     craftsmanshipStage: 0,
     showroomFocusIndex: 0,

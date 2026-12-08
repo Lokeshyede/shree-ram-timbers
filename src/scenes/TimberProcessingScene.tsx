@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { TimberLog } from '../models/TimberLog';
 import { WoodPlank } from '../models/WoodPlank';
 import { easeInOutCubic, easeOutCubic, lerp, rangeProgress } from '../animations/assemblyTimeline';
+import { timelineState } from '../animations/scrollController';
 import type { SceneWeightEnvelope } from '../animations/transformationTimeline';
 
 interface TimberProcessingSceneProps {
@@ -43,9 +44,10 @@ export function TimberProcessingScene({ envelopeRef }: TimberProcessingSceneProp
       rawLogRef.current.visible = s > 0.015;
       rawLogRef.current.scale.setScalar(s);
       rawLogRef.current.rotation.set(0.2 + p * 0.9, p * 1.4, Math.PI / 2);
-      rawLogRef.current.position.set(lerp(1.15, 2.35, logExit), lerp(0.22, 0.65, logExit), 0);
+      rawLogRef.current.position.set(lerp(0, 1.15 * timelineState.explodeSpreadScale, logExit), lerp(0.22, 0.65, logExit), 0);
     }
 
+    const sp = timelineState.explodeSpreadScale;
     plankRefs.current.forEach((el, i) => {
       if (!el) return;
       el.visible = planksEnter > 0.015;
@@ -55,17 +57,17 @@ export function TimberProcessingScene({ envelopeRef }: TimberProcessingSceneProp
 
       // Each plank thickness is 0.082 -> stacked stride 0.092 gives 10mm non-overlapping clearance!
       const stackY = centerOffset * 0.092;
-      // Split cleanly along Y with generous 0.26m air gap between planks
-      const splitY = centerOffset * 0.34;
-      // Fan composition: rotated -90deg Z so plank normal (+sin a, +cos a) keeps >=34cm clearance from (dx>0, dy>0)!
-      const fanX = 1.18 + centerOffset * 0.56;
-      const fanY = 0.28 + centerOffset * 0.12;
+      // Split cleanly along Y with generous air gap between planks
+      const splitY = centerOffset * (0.34 * sp);
+      // Centered symmetrical fan composition around x=0 so CameraController frames both sides cleanly
+      const fanX = centerOffset * (0.56 * sp);
+      const fanY = 0.24 + centerOffset * 0.11;
       const fanZ = Math.abs(centerOffset) * -0.22;
 
       const entryYOffset = lerp(0.85, 0, planksEnter);
 
       el.position.set(
-        lerp(1.15, fanX, fanOut),
+        lerp(0, fanX, fanOut),
         lerp(lerp(0.22 + stackY + entryYOffset, 0.22 + splitY, plankSplit), fanY, fanOut),
         lerp(lerp(-0.45, 0, planksEnter), fanZ, fanOut)
       );

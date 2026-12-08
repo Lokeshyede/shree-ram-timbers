@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { getBeveledTimberGeometry, getTaperedLegGeometry } from './BeveledWoodGeometry';
 import { useWoodMaterial } from '../materials/WoodMaterial';
 import { easeInOutCubic, easeOutCubic, lerp, rangeProgress } from '../animations/assemblyTimeline';
+import { timelineState } from '../animations/scrollController';
 import type { WoodSpeciesId } from '../types';
 
 export interface TableAnimState {
@@ -92,6 +93,7 @@ export function WoodenTable({
     const legConverge = easeOutCubic(rangeProgress(assembly, 0.24, 0.38));
     const beamIn = easeOutCubic(rangeProgress(assembly, 0.36, 0.58));
     const exitBoost = easeInOutCubic(explosion);
+    const sp = stateRef ? timelineState.explodeSpreadScale : 1;
 
     // 1. Table Legs (stay completely clear of central beams & tabletop)
     LEG_TARGETS.forEach((target, i) => {
@@ -99,11 +101,16 @@ export function WoodenTable({
       if (!m) return;
 
       const flatPos: [number, number, number] = [
-        (i % 2 === 0 ? -1.72 : 1.72),
+        target[0] + ((i % 2 === 0 ? -1.72 : 1.72) - target[0]) * sp,
         0.10,
-        (i < 2 ? -1.15 : 1.15),
+        target[2] + ((i < 2 ? -1.15 : 1.15) - target[2]) * sp,
       ];
-      const expPos = LEG_EXPLODED[i];
+      const baseExp = LEG_EXPLODED[i];
+      const expPos: [number, number, number] = [
+        target[0] + (baseExp[0] - target[0]) * sp,
+        baseExp[1],
+        target[2] + (baseExp[2] - target[2]) * sp,
+      ];
 
       const stage1X = lerp(flatPos[0], expPos[0], explodeSpread);
       const stage1Y = lerp(flatPos[1], expPos[1], explodeSpread);
@@ -113,9 +120,9 @@ export function WoodenTable({
       let py = lerp(stage1Y, target[1], legUpright);
       let pz = lerp(stage1Z, target[2], legConverge);
 
-      px = lerp(px, expPos[0] * 1.18, exitBoost);
+      px = lerp(px, target[0] + (baseExp[0] * 1.18 - target[0]) * sp, exitBoost);
       py = lerp(py, expPos[1] + 0.35, exitBoost);
-      pz = lerp(pz, expPos[2] * 1.18, exitBoost);
+      pz = lerp(pz, target[2] + (baseExp[2] * 1.18 - target[2]) * sp, exitBoost);
 
       m.position.set(px, py, pz);
       m.rotation.set(

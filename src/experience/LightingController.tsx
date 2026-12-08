@@ -5,15 +5,17 @@ import * as THREE from 'three';
 import { timelineState } from '../animations/scrollController';
 import { interpolateCameraAndAtmosphere } from '../animations/transformationTimeline';
 
+import type { AdaptiveQualityConfig } from '../hooks/useAdaptiveQuality';
+
 interface LightingControllerProps {
-  isMobile: boolean;
+  quality: AdaptiveQualityConfig;
   enableShadows: boolean;
   shadowMapSize: number;
   isLowPower: boolean;
 }
 
 export function LightingController({
-  isMobile,
+  quality,
   enableShadows,
   shadowMapSize,
   isLowPower,
@@ -25,7 +27,7 @@ export function LightingController({
   const currentBg = useRef(new THREE.Color('#ffffff'));
 
   useFrame((_, delta) => {
-    const atmo = interpolateCameraAndAtmosphere(timelineState, isMobile);
+    const atmo = interpolateCameraAndAtmosphere(timelineState, quality);
     const smooth = Math.min(1, delta * 4.5);
 
     targetBg.current.set(atmo.bgColor);
@@ -138,9 +140,9 @@ export function LightingController({
           scale={13}
           blur={2.5}
           far={4.2}
-          resolution={isMobile ? 128 : 256}
+          resolution={quality.isMobile ? 128 : 256}
           color="#3a2414"
-          frames={isMobile ? 2 : Infinity}
+          frames={quality.isMobile ? 2 : Infinity}
         />
       )}
     </>

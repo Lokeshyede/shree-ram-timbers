@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { TimberLog } from '../models/TimberLog';
 import { WoodPlank } from '../models/WoodPlank';
 import { easeInOutCubic, lerp } from '../animations/assemblyTimeline';
+import { timelineState } from '../animations/scrollController';
 import type { SceneWeightEnvelope } from '../animations/transformationTimeline';
 
 interface HeroTimberSceneProps {
@@ -32,6 +33,7 @@ export function HeroTimberScene({ envelopeRef, reducedMotion }: HeroTimberSceneP
 
     const t = reducedMotion ? 0 : clock.getElapsedTime();
     const scrollBreak = easeInOutCubic(env.localProgress);
+    const sp = timelineState.explodeSpreadScale;
 
     itemsRef.current.forEach((item, idx) => {
       if (!item) return;
@@ -40,7 +42,7 @@ export function HeroTimberScene({ envelopeRef, reducedMotion }: HeroTimberSceneP
       const floatRot = Math.cos(t * 0.35 + idx) * 0.08;
 
       item.position.set(
-        lerp(cfg.pos[0], cfg.scatter[0], scrollBreak),
+        lerp(cfg.pos[0] * sp, cfg.scatter[0] * sp, scrollBreak),
         lerp(cfg.pos[1] + floatY, cfg.scatter[1], scrollBreak),
         lerp(cfg.pos[2], cfg.scatter[2], scrollBreak)
       );

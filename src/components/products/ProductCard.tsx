@@ -108,7 +108,7 @@ export function ProductCard({
           <div className="mt-6 flex items-center justify-between gap-3 pt-2">
             <Link
               to={`/products/${product.slug}`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#54351f] hover:text-[#a67c52]"
+              className="inline-flex min-h-[42px] items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#54351f] hover:text-[#a67c52]"
             >
               View Details
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -117,7 +117,7 @@ export function ProductCard({
             <button
               type="button"
               onClick={() => onEnquire(product)}
-              className="rounded-full bg-[#54351f] px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-white transition hover:bg-[#3f2716] cursor-pointer"
+              className="min-h-[42px] rounded-full bg-[#54351f] px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-white transition hover:bg-[#3f2716] cursor-pointer"
             >
               Enquire
             </button>
