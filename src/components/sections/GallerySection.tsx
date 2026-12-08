@@ -1,0 +1,338 @@
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { GALLERY_ITEMS } from '../../data/gallery';
+import { TIMBER_MAP } from '../../config/timberConfig';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { EditorialReveal } from '../motion/EditorialReveal';
+import type { GalleryItem } from '../../types';
+
+gsap.registerPlugin(ScrollTrigger);
+
+function GalleryArtwork({ item }: { item: GalleryItem }) {
+  const spec = TIMBER_MAP[item.species];
+
+  return (
+    <svg
+      viewBox="0 0 480 340"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`gal-${item.id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={spec.sapwoodColor} />
+          <stop offset="55%" stopColor={spec.baseColor} />
+          <stop offset="100%" stopColor={spec.grainColor} />
+        </linearGradient>
+      </defs>
+      <rect width="480" height="340" fill="#ffffff" />
+      <ellipse cx="240" cy="296" rx="150" ry="12" fill="#1a1a1a" fillOpacity="0.06" />
+
+      {item.visualVariant === 'endgrain' && (
+        <g>
+          {[140, 114, 90, 68, 46, 26, 10].map((r, idx) => (
+            <circle
+              key={r}
+              cx="240"
+              cy="170"
+              r={r}
+              fill={idx === 0 ? spec.sapwoodColor : 'none'}
+              fillOpacity={idx === 0 ? 0.16 : 0}
+              stroke={idx % 2 === 0 ? spec.baseColor : spec.grainColor}
+              strokeOpacity={0.78 - idx * 0.05}
+              strokeWidth={idx === 0 ? 4 : 2.2}
+            />
+          ))}
+          <line x1="240" y1="170" x2="345" y2="105" stroke={spec.grainColor} strokeWidth="2.5" />
+          <line x1="240" y1="170" x2="155" y2="235" stroke={spec.grainColor} strokeWidth="1.8" />
+        </g>
+      )}
+
+      {item.visualVariant === 'teak-planks' && (
+        <g>
+          {[42, 104, 166, 228].map((y, idx) => (
+            <g key={y}>
+              <rect
+                x={36 + idx * 14}
+                y={y}
+                width={380 - idx * 18}
+                height="48"
+                rx="6"
+                fill={`url(#gal-${item.id})`}
+                fillOpacity={0.94 - idx * 0.06}
+              />
+              <path
+                d={`M${46 + idx * 14} ${y + 24} Q 220 ${y + 12 + idx * 4} ${396} ${y + 24}`}
+                stroke={spec.grainColor}
+                strokeOpacity="0.45"
+                strokeWidth="2"
+              />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {item.visualVariant === 'table-joinery' && (
+        <g>
+          <rect x="70" y="90" width="340" height="36" rx="4" fill={`url(#gal-${item.id})`} />
+          <rect x="96" y="148" width="288" height="18" rx="2" fill={spec.grainColor} />
+          <rect x="108" y="166" width="22" height="122" rx="3" fill={`url(#gal-${item.id})`} />
+          <rect x="350" y="166" width="22" height="122" rx="3" fill={`url(#gal-${item.id})`} />
+          <line x1="240" y1="54" x2="240" y2="148" stroke="#a67c52" strokeOpacity="0.45" strokeDasharray="5 5" />
+        </g>
+      )}
+
+      {item.visualVariant === 'door-relief' && (
+        <g>
+          <rect x="145" y="28" width="190" height="284" rx="4" fill={spec.grainColor} />
+          <rect x="163" y="46" width="154" height="252" rx="2" fill={`url(#gal-${item.id})`} />
+          <rect x="186" y="70" width="108" height="86" rx="3" fill={spec.baseColor} stroke={spec.grainColor} strokeWidth="4" />
+          <rect x="186" y="178" width="108" height="92" rx="3" fill={spec.baseColor} stroke={spec.grainColor} strokeWidth="4" />
+          <circle cx="302" cy="168" r="7" fill="#d4af7a" />
+        </g>
+      )}
+
+      {item.visualVariant === 'bed-slats' && (
+        <g>
+          <rect x="52" y="232" width="376" height="26" rx="3" fill={`url(#gal-${item.id})`} />
+          {Array.from({ length: 9 }).map((_, idx) => (
+            <rect
+              key={idx}
+              x={68 + idx * 39}
+              y={105 + (idx % 2) * 14}
+              width="24"
+              height="118"
+              rx="3"
+              fill={`url(#gal-${item.id})`}
+              fillOpacity={0.92}
+            />
+          ))}
+        </g>
+      )}
+
+      {item.visualVariant === 'wardrobe-fluted' && (
+        <g>
+          <rect x="120" y="34" width="240" height="272" rx="5" fill={spec.grainColor} />
+          {Array.from({ length: 10 }).map((_, idx) => (
+            <rect
+              key={idx}
+              x={136 + idx * 21}
+              y="52"
+              width="12"
+              height="196"
+              rx="2"
+              fill={`url(#gal-${item.id})`}
+            />
+          ))}
+          <rect x="136" y="260" width="96" height="30" rx="2" fill={spec.baseColor} />
+          <rect x="248" y="260" width="96" height="30" rx="2" fill={spec.baseColor} />
+          <circle cx="184" cy="275" r="4" fill="#d4af7a" />
+          <circle cx="296" cy="275" r="4" fill="#d4af7a" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+export function GallerySection() {
+  const reducedMotion = usePrefersReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 768);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktop || reducedMotion || !sectionRef.current || !trackRef.current) {
+      if (trackRef.current) trackRef.current.style.transform = '';
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const track = trackRef.current!;
+      const distance = Math.max(0, track.scrollWidth - window.innerWidth + 140);
+
+      gsap.to(track, {
+        x: -distance,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.75,
+          invalidateOnRefresh: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [isDesktop, reducedMotion]);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      if (e.key === 'ArrowRight')
+        setLightboxIdx((i) => (i === null ? null : (i + 1) % GALLERY_ITEMS.length));
+      if (e.key === 'ArrowLeft')
+        setLightboxIdx((i) =>
+          i === null ? null : (i - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
+        );
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx]);
+
+  const useHorizontal = isDesktop && !reducedMotion;
+  const activeLightbox = lightboxIdx !== null ? GALLERY_ITEMS[lightboxIdx] : null;
+
+  return (
+    <section
+      ref={sectionRef}
+      id="gallery"
+      data-scene-id="gallery"
+      className={`relative z-10 border-t border-[#1a1a1a]/8 bg-[#f8f7f4] ${
+        useHorizontal ? 'min-h-[240vh]' : 'py-20'
+      }`}
+    >
+      <div
+        className={
+          useHorizontal
+            ? 'sticky top-0 h-screen flex flex-col justify-center overflow-hidden px-6 lg:px-10'
+            : 'mx-auto max-w-7xl px-4 sm:px-6'
+        }
+      >
+        <div className="mx-auto w-full max-w-7xl mb-8 sm:mb-10">
+          <EditorialReveal>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="font-mono-tech text-[11px] tracking-[0.24em] uppercase text-[#a67c52]">
+                  12 · Visual &amp; Texture Gallery
+                </span>
+                <h2 className="mt-2 font-display text-4xl sm:text-6xl font-medium text-[#1a1a1a]">
+                  Material Studies &amp;{' '}
+                  <span className="italic text-[#a67c52]">Craft Details.</span>
+                </h2>
+              </div>
+              <p className="text-xs text-[#5a544c] max-w-sm">
+                Conceptual demonstration studies showcasing grain structure, joinery profiles,
+                and silhouettes prior to yard photography updates.
+              </p>
+            </div>
+          </EditorialReveal>
+        </div>
+
+        <div
+          ref={trackRef}
+          className={
+            useHorizontal
+              ? 'flex gap-8 will-change-transform pl-[calc(max(0px,(100vw-80rem)/2))]'
+              : 'grid grid-cols-1 sm:grid-cols-2 gap-6'
+          }
+        >
+          {GALLERY_ITEMS.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setLightboxIdx(idx)}
+              className={`group relative text-left overflow-hidden rounded-3xl border border-[#1a1a1a]/10 bg-white shadow-[0_14px_40px_rgba(26,26,26,0.06)] transition hover:border-[#a67c52] cursor-pointer ${
+                useHorizontal ? 'w-[390px] lg:w-[440px] shrink-0' : 'w-full'
+              }`}
+            >
+              <div className="aspect-[16/11] overflow-hidden bg-white">
+                <GalleryArtwork item={item} />
+              </div>
+
+              <div className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[#1a1a1a]/12 bg-white/90 text-[#1a1a1a] opacity-85 transition group-hover:opacity-100 shadow-xs">
+                <Maximize2 className="h-4 w-4" />
+              </div>
+
+              <div className="p-5 sm:p-6 border-t border-[#1a1a1a]/8">
+                <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#a67c52]">
+                  {item.category}
+                </span>
+                <h3 className="mt-1 font-display text-2xl text-[#1a1a1a]">{item.title}</h3>
+                <p className="mt-1.5 text-xs text-[#5a544c] leading-relaxed">
+                  {item.caption}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Fullscreen Accessible Lightbox (Clean White Gallery Backdrop) */}
+      {activeLightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeLightbox.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#f8f7f4]/92 p-4 backdrop-blur-xl"
+        >
+          <button
+            type="button"
+            aria-label="Close lightbox"
+            onClick={() => setLightboxIdx(null)}
+            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            aria-label="Previous image"
+            onClick={() =>
+              setLightboxIdx((i) =>
+                i === null ? null : (i - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
+              )
+            }
+            className="hidden sm:flex absolute left-6 h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+
+          <div className="max-w-4xl w-full overflow-hidden rounded-3xl border border-[#1a1a1a]/12 bg-white shadow-[0_28px_80px_rgba(26,26,26,0.12)]">
+            <div className="aspect-[16/10] w-full">
+              <GalleryArtwork item={activeLightbox} />
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#1a1a1a]/8 p-6">
+              <div>
+                <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#a67c52]">
+                  {activeLightbox.category}
+                </span>
+                <h3 className="mt-1 font-display text-3xl text-[#1a1a1a]">
+                  {activeLightbox.title}
+                </h3>
+                <p className="mt-1 text-sm text-[#5a544c]">{activeLightbox.caption}</p>
+              </div>
+              <span className="font-mono-tech text-xs text-[#54351f] shrink-0">
+                {(lightboxIdx ?? 0) + 1} / {GALLERY_ITEMS.length}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Next image"
+            onClick={() =>
+              setLightboxIdx((i) => (i === null ? null : (i + 1) % GALLERY_ITEMS.length))
+            }
+            className="hidden sm:flex absolute right-6 h-11 w-11 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-white text-[#1a1a1a] hover:border-[#54351f] cursor-pointer shadow-sm"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

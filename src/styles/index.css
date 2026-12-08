@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --color-bg-pure: #ffffff;
+    --color-bg-warm: #f8f7f4;
+    --color-charcoal: #1a1a1a;
+    --color-charcoal-muted: #57524b;
+    --color-timber-accent: #a67c52;
+    --color-walnut-primary: #54351f;
+    --color-walnut-hover: #3f2716;
+  }
+
+  html {
+    background-color: #ffffff;
+    color: #1a1a1a;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #1a1a1a;
+    overflow-x: clip;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* Editorial wood-grain mask animation for white-theme brand reveal */
+@keyframes woodGrainSweep {
+  0% {
+    background-position: 0% 50%;
+    clip-path: inset(0 100% 0 0);
+  }
+  65% {
+    background-position: 60% 50%;
+    clip-path: inset(0 0% 0 0);
+  }
+  100% {
+    background-position: 100% 50%;
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+.wood-mask-text {
+  background-image: linear-gradient(
+    110deg,
+    #54351f 0%,
+    #a67c52 28%,
+    #1a1a1a 52%,
+    #8c623d 76%,
+    #1a1a1a 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: woodGrainSweep 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wood-mask-text {
+    animation: none;
+    clip-path: none;
+    background-position: 50% 50%;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean warm-white editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f8f7f4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d3cabf;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a67c52;
+}

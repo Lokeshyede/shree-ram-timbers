@@ -1,0 +1,171 @@
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Menu, X, ArrowUpRight, Layers } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { SCENE_MAP } from '../../config/sceneConfig';
+import {
+  scrollToScene,
+  subscribeProgressBar,
+} from '../../animations/scrollController';
+import { useScrollUI } from '../../hooks/useScrollProgress';
+import { MagneticButton } from '../motion/MagneticButton';
+import type { SceneId } from '../../types';
+
+const NAV_LINKS: { label: string; id: SceneId }[] = [
+  { label: 'Story', id: 'about' },
+  { label: 'Timber', id: 'collection' },
+  { label: 'Transformations', id: 'table' },
+  { label: 'Showroom', id: 'showroom' },
+  { label: 'Catalogue', id: 'catalogue' },
+  { label: 'Gallery', id: 'gallery' },
+  { label: 'Contact', id: 'contact' },
+];
+
+export function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const { activeScene } = useScrollUI();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    return subscribeProgressBar((progress) => {
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
+      }
+    });
+  }, []);
+
+  const handleNav = (id: SceneId) => {
+    setMenuOpen(false);
+    if (location.pathname !== '/') {
+      navigate('/', { state: { scrollTo: id } });
+    } else {
+      scrollToScene(id);
+    }
+  };
+
+  const currentMeta = SCENE_MAP[activeScene];
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-40 pointer-events-none">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
+        <div className="pointer-events-auto relative flex items-center justify-between rounded-full border border-[#1a1a1a]/10 bg-white/88 px-4 py-2.5 sm:px-6 backdrop-blur-md shadow-[0_8px_30px_rgba(26,26,26,0.06)]">
+          {/* Brand Logo */}
+          <Link
+            to="/"
+            onClick={() => handleNav('hero')}
+            className="flex items-center gap-3 group focus:outline-none"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#a67c52]/40 bg-[#f8f7f4] font-display text-sm font-semibold text-[#54351f] transition group-hover:border-[#54351f]">
+              ST
+            </span>
+            <div className="leading-tight">
+              <span className="block font-display text-sm sm:text-base font-semibold tracking-[0.16em] text-[#1a1a1a]">
+                SHREERAM TIMBERS
+              </span>
+              {location.pathname === '/' && currentMeta && (
+                <span className="hidden sm:block font-mono-tech text-[10px] tracking-[0.18em] uppercase text-[#a67c52]">
+                  {currentMeta.indexLabel} · {currentMeta.navLabel}
+                </span>
+              )}
+            </div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-5">
+            {NAV_LINKS.map((item) => {
+              const isActive = location.pathname === '/' && activeScene === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNav(item.id)}
+                  className={`text-xs tracking-[0.14em] uppercase transition cursor-pointer ${
+                    isActive
+                      ? 'text-[#54351f] font-semibold'
+                      : 'text-[#1a1a1a]/70 hover:text-[#1a1a1a]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Actions */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => handleNav('catalogue')}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#1a1a1a]/14 bg-[#f8f7f4] px-3.5 py-1.5 text-[11px] tracking-[0.12em] uppercase text-[#1a1a1a]/85 transition hover:border-[#a67c52] hover:text-[#54351f] cursor-pointer"
+            >
+              <Layers className="h-3.5 w-3.5 text-[#a67c52]" />
+              Browse Products
+            </button>
+
+            <MagneticButton
+              onClick={() => handleNav('contact')}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#54351f] px-4 py-1.5 text-xs font-medium tracking-[0.1em] uppercase text-white transition hover:bg-[#3f2716] shadow-sm"
+            >
+              Get a Quote
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </MagneticButton>
+
+            <button
+              type="button"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMenuOpen((v) => !v)}
+              className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-[#f8f7f4] text-[#1a1a1a]"
+            >
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+
+          {/* Scroll Progress Hairline */}
+          <div className="pointer-events-none absolute bottom-0 left-6 right-6 h-[2px] overflow-hidden rounded-full bg-[#1a1a1a]/8">
+            <div
+              ref={progressRef}
+              className="h-full w-full origin-left bg-gradient-to-r from-[#a67c52] via-[#54351f] to-[#a67c52]"
+              style={{ transform: 'scaleX(0)' }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.25 }}
+            className="pointer-events-auto mx-4 mt-2 rounded-2xl border border-[#1a1a1a]/10 bg-white/96 p-5 backdrop-blur-xl lg:hidden shadow-xl"
+          >
+            <div className="grid grid-cols-2 gap-2.5">
+              {NAV_LINKS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNav(item.id)}
+                  className="rounded-xl border border-[#1a1a1a]/8 bg-[#f8f7f4] px-3.5 py-2.5 text-left text-xs uppercase tracking-[0.14em] text-[#1a1a1a] hover:border-[#a67c52]"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => handleNav('contact')}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#54351f] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+            >
+              Get a Quote
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
