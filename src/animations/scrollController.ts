@@ -16,6 +16,14 @@ export interface ScrollUIState {
   webglAvailable: boolean;
 }
 
+export interface DebugOverrideState {
+  active: boolean;
+  scene: SceneId;
+  progress: number;
+  explodedView: boolean;
+  showBounds: boolean;
+}
+
 export interface TimelineMutableState {
   masterProgress: number;
   activeScene: SceneId;
@@ -33,17 +41,20 @@ export interface TimelineMutableState {
   explodeSpreadScale: number;
   /** Incremented on initial mount or multi-scene jumps so SceneManager, Camera & Lighting snap together */
   jumpSerial: number;
+  /** Development-only manual scrubbing & inspection override (inactive in production builds) */
+  debugOverride: DebugOverrideState;
 }
 
 const initialProgressMap = (): Record<SceneId, number> => ({
   hero: 0,
   about: 0,
   collection: 0,
-  table: 0,
-  chair: 0,
-  door: 0,
-  bed: 0,
-  wardrobe: 0,
+  'packaging-box': 0,
+  'industrial-crate': 0,
+  'wooden-pallet': 0,
+  'door-frame': 0,
+  'window-frame': 0,
+  'custom-packaging': 0,
   craftsmanship: 0,
   showroom: 0,
   catalogue: 0,
@@ -66,7 +77,48 @@ export const timelineState: TimelineMutableState = {
   webglPaused: false,
   explodeSpreadScale: 1,
   jumpSerial: 1,
+  debugOverride: {
+    active: false,
+    scene: 'packaging-box',
+    progress: 0,
+    explodedView: false,
+    showBounds: false,
+  },
 };
+
+const debugListeners = new Set<(state: DebugOverrideState) => void>();
+
+export function getDebugOverride(): DebugOverrideState {
+  return timelineState.debugOverride;
+}
+
+export function subscribeDebugOverride(
+  cb: (state: DebugOverrideState) => void
+): () => void {
+  if (!import.meta.env.DEV) return () => {};
+  debugListeners.add(cb);
+  cb(timelineState.debugOverride);
+  return () => {
+    debugListeners.delete(cb);
+  };
+}
+
+export function setDebugOverride(patch: Partial<DebugOverrideState>): void {
+  if (!import.meta.env.DEV) return;
+  const prev = timelineState.debugOverride;
+  const next: DebugOverrideState = {
+    ...prev,
+    ...patch,
+    progress: clamp01(patch.progress ?? prev.progress),
+  };
+  timelineState.debugOverride = next;
+  if (patch.active !== undefined && patch.active !== prev.active) {
+    timelineState.jumpSerial += 1;
+  } else if (patch.scene !== undefined && patch.scene !== prev.scene) {
+    timelineState.jumpSerial += 1;
+  }
+  debugListeners.forEach((fn) => fn(next));
+}
 
 let uiState: ScrollUIState = {
   activeScene: 'hero',

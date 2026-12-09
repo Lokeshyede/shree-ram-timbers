@@ -13,8 +13,8 @@ export function Footer() {
             {businessConfig.tagline}
           </p>
           <p className="mt-2 text-[11px] text-[#6b655d] max-w-md">
-            Interactive white-studio 3D showcase featuring conceptual timber assemblies and
-            sample product categories pending final inventory specifications.
+            Industrial timber processing, wooden packaging boxes, door frames (Chaukhat),
+            and custom wooden packaging solutions for commercial, industrial, and construction requirements.
           </p>
         </div>
 
@@ -31,28 +31,28 @@ export function Footer() {
             onClick={() => scrollToScene('collection')}
             className="hover:text-[#a67c52] cursor-pointer"
           >
-            Timber
+            Timber Collection
           </button>
           <button
             type="button"
             onClick={() => scrollToScene('showroom')}
             className="hover:text-[#a67c52] cursor-pointer"
           >
-            Showroom
+            3D Showroom
           </button>
           <button
             type="button"
             onClick={() => scrollToScene('catalogue')}
             className="hover:text-[#a67c52] cursor-pointer"
           >
-            Catalogue
+            Product Catalogue
           </button>
           <button
             type="button"
             onClick={() => scrollToScene('contact')}
             className="hover:text-[#a67c52] cursor-pointer"
           >
-            Quote
+            Get a Quote
           </button>
         </div>
       </div>

@@ -76,62 +76,56 @@ function GalleryArtwork({ item }: { item: GalleryItem }) {
         </g>
       )}
 
-      {item.visualVariant === 'table-joinery' && (
+      {item.visualVariant === 'box-joinery' && (
         <g>
-          <rect x="70" y="90" width="340" height="36" rx="4" fill={`url(#gal-${item.id})`} />
-          <rect x="96" y="148" width="288" height="18" rx="2" fill={spec.grainColor} />
-          <rect x="108" y="166" width="22" height="122" rx="3" fill={`url(#gal-${item.id})`} />
-          <rect x="350" y="166" width="22" height="122" rx="3" fill={`url(#gal-${item.id})`} />
-          <line x1="240" y1="54" x2="240" y2="148" stroke="#a67c52" strokeOpacity="0.45" strokeDasharray="5 5" />
+          <rect x="64" y="88" width="352" height="34" rx="4" fill={`url(#gal-${item.id})`} />
+          <rect x="86" y="136" width="308" height="24" rx="3" fill={spec.grainColor} />
+          <rect x="96" y="160" width="32" height="126" rx="3" fill={`url(#gal-${item.id})`} />
+          <rect x="352" y="160" width="32" height="126" rx="3" fill={`url(#gal-${item.id})`} />
+          <rect x="136" y="250" width="208" height="26" rx="3" fill={spec.grainColor} />
+          <line x1="240" y1="54" x2="240" y2="136" stroke="#a67c52" strokeOpacity="0.45" strokeDasharray="5 5" />
         </g>
       )}
 
-      {item.visualVariant === 'door-relief' && (
+      {item.visualVariant === 'chaukhat-mortise' && (
         <g>
-          <rect x="145" y="28" width="190" height="284" rx="4" fill={spec.grainColor} />
-          <rect x="163" y="46" width="154" height="252" rx="2" fill={`url(#gal-${item.id})`} />
-          <rect x="186" y="70" width="108" height="86" rx="3" fill={spec.baseColor} stroke={spec.grainColor} strokeWidth="4" />
-          <rect x="186" y="178" width="108" height="92" rx="3" fill={spec.baseColor} stroke={spec.grainColor} strokeWidth="4" />
-          <circle cx="302" cy="168" r="7" fill="#d4af7a" />
+          {/* Three-sided Indian Door Frame (Chaukhat) — no door leaf */}
+          <rect x="122" y="42" width="236" height="28" rx="3" fill={spec.grainColor} />
+          <rect x="148" y="70" width="26" height="222" rx="3" fill={`url(#gal-${item.id})`} />
+          <rect x="306" y="70" width="26" height="222" rx="3" fill={`url(#gal-${item.id})`} />
+          <rect x="174" y="70" width="8" height="222" fill={spec.baseColor} fillOpacity="0.6" />
+          <rect x="298" y="70" width="8" height="222" fill={spec.baseColor} fillOpacity="0.6" />
+          <rect x="132" y="110" width="16" height="10" rx="2" fill="#6b5c4d" />
+          <rect x="132" y="236" width="16" height="10" rx="2" fill="#6b5c4d" />
+          <rect x="332" y="110" width="16" height="10" rx="2" fill="#6b5c4d" />
+          <rect x="332" y="236" width="16" height="10" rx="2" fill="#6b5c4d" />
         </g>
       )}
 
-      {item.visualVariant === 'bed-slats' && (
+      {item.visualVariant === 'crate-slats' && (
         <g>
-          <rect x="52" y="232" width="376" height="26" rx="3" fill={`url(#gal-${item.id})`} />
-          {Array.from({ length: 9 }).map((_, idx) => (
+          <rect x="64" y="64" width="26" height="212" rx="3" fill={spec.grainColor} />
+          <rect x="390" y="64" width="26" height="212" rx="3" fill={spec.grainColor} />
+          {[76, 126, 176, 226].map((y) => (
             <rect
-              key={idx}
-              x={68 + idx * 39}
-              y={105 + (idx % 2) * 14}
-              width="24"
-              height="118"
-              rx="3"
+              key={y}
+              x="54"
+              y={y}
+              width="372"
+              height="30"
+              rx="4"
               fill={`url(#gal-${item.id})`}
-              fillOpacity={0.92}
+              fillOpacity={0.94}
             />
           ))}
         </g>
       )}
 
-      {item.visualVariant === 'wardrobe-fluted' && (
+      {item.visualVariant === 'custom-bracing' && (
         <g>
-          <rect x="120" y="34" width="240" height="272" rx="5" fill={spec.grainColor} />
-          {Array.from({ length: 10 }).map((_, idx) => (
-            <rect
-              key={idx}
-              x={136 + idx * 21}
-              y="52"
-              width="12"
-              height="196"
-              rx="2"
-              fill={`url(#gal-${item.id})`}
-            />
-          ))}
-          <rect x="136" y="260" width="96" height="30" rx="2" fill={spec.baseColor} />
-          <rect x="248" y="260" width="96" height="30" rx="2" fill={spec.baseColor} />
-          <circle cx="184" cy="275" r="4" fill="#d4af7a" />
-          <circle cx="296" cy="275" r="4" fill="#d4af7a" />
+          <rect x="92" y="52" width="296" height="236" rx="4" stroke={spec.grainColor} strokeWidth="22" fill="none" />
+          <line x1="108" y1="68" x2="372" y2="272" stroke={`url(#gal-${item.id})`} strokeWidth="20" strokeLinecap="round" />
+          <line x1="372" y1="68" x2="108" y2="272" stroke={spec.grainColor} strokeWidth="20" strokeLinecap="round" />
         </g>
       )}
     </svg>

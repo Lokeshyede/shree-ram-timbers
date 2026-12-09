@@ -36,7 +36,7 @@ export function ShowroomSection({
           <div className="mx-auto w-full max-w-2xl pointer-events-auto">
             <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/92 px-4 py-3 sm:px-6 backdrop-blur-md shadow-sm">
               <span className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[#a67c52]">
-                10 · White Studio 3D Showroom
+                11 · White Studio 3D Showroom
               </span>
               <h2 className="mt-0.5 font-display text-[clamp(1.6rem,6.2vw,2.4rem)] font-medium leading-tight text-[#1a1a1a]">
                 All Creations in One Space
@@ -131,7 +131,7 @@ export function ShowroomSection({
             }`}
           >
             <span className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-[#a67c52]">
-              10 · White Studio 3D Showroom · Conceptual Visualization
+              11 · White Studio 3D Showroom · Conceptual Visualization
             </span>
             <h2
               className={`font-display font-medium text-[#1a1a1a] ${
@@ -144,7 +144,7 @@ export function ShowroomSection({
 
           {!isLandscapeCompact && (
             <span className="hidden xl:inline-block rounded-full border border-[#1a1a1a]/10 bg-white/90 px-4 py-2 text-[11px] text-[#5a544c] backdrop-blur-md shadow-xs">
-              Click any 3D furniture piece or hotspot below to spotlight &amp; inspect
+              Click any 3D industrial product or hotspot below to spotlight &amp; inspect
             </span>
           )}
         </div>

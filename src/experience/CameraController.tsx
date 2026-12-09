@@ -18,7 +18,11 @@ export function CameraController({
   const desiredPos = useRef(new THREE.Vector3(0.35, 0.72, 7.2));
   const desiredTarget = useRef(new THREE.Vector3(0, 0.35, 0));
   const currentTarget = useRef(new THREE.Vector3(0, 0.35, 0));
+  const currentQuat = useRef(new THREE.Quaternion());
+  const desiredQuat = useRef(new THREE.Quaternion());
   const lastJumpRef = useRef(0);
+  const prevMouseX = useRef(0);
+  const prevMouseY = useRef(0);
 
   useEffect(() => {
     timelineState.explodeSpreadScale = quality.explodeSpreadScale;
@@ -28,15 +32,26 @@ export function CameraController({
         camera.updateProjectionMatrix();
       }
     }
+    // Initialize quaternion from current camera orientation
+    currentQuat.current.setFromRotationMatrix(camera.matrixWorld);
+    desiredQuat.current.copy(currentQuat.current);
   }, [camera, quality.fov, quality.explodeSpreadScale]);
 
   useFrame((_, delta) => {
     const atmo = interpolateCameraAndAtmosphere(timelineState, quality);
-    const parallaxScale = reducedMotion || quality.isMobile || quality.isTablet ? 0 : 0.22;
+    
+    // Subtle desktop mouse parallax with smoothing
+    const parallaxScale = reducedMotion || quality.isMobile || quality.isTablet ? 0 : 0.18;
+    const targetMouseX = timelineState.mouseX * parallaxScale;
+    const targetMouseY = timelineState.mouseY * parallaxScale * 0.5;
+    
+    // Smooth mouse movement for cinematic feel
+    prevMouseX.current += (targetMouseX - prevMouseX.current) * Math.min(delta * 8, 1);
+    prevMouseY.current += (targetMouseY - prevMouseY.current) * Math.min(delta * 8, 1);
 
     desiredPos.current.set(
-      atmo.camPos[0] + timelineState.mouseX * parallaxScale,
-      atmo.camPos[1] + timelineState.mouseY * parallaxScale * 0.5,
+      atmo.camPos[0] + prevMouseX.current,
+      atmo.camPos[1] + prevMouseY.current,
       atmo.camPos[2]
     );
     desiredTarget.current.set(
@@ -48,19 +63,30 @@ export function CameraController({
     const jumped = timelineState.jumpSerial !== lastJumpRef.current;
     lastJumpRef.current = timelineState.jumpSerial;
     const snap = reducedMotion || jumped;
-    const smooth = snap ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 20);
+    
+    // Position interpolation with adaptive smoothing
+    const posSmooth = snap ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 18);
     if (camera.position.distanceToSquared(desiredPos.current) < 1e-6) {
       camera.position.copy(desiredPos.current);
     } else {
-      camera.position.lerp(desiredPos.current, smooth);
+      camera.position.lerp(desiredPos.current, posSmooth);
     }
 
+    // Target interpolation
+    const targetSmooth = snap ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 22);
     if (currentTarget.current.distanceToSquared(desiredTarget.current) < 1e-6) {
       currentTarget.current.copy(desiredTarget.current);
     } else {
-      currentTarget.current.lerp(desiredTarget.current, smooth);
+      currentTarget.current.lerp(desiredTarget.current, targetSmooth);
     }
-    camera.lookAt(currentTarget.current);
+
+    // Quaternion-based lookAt for smoother rotation interpolation
+    const lookAtMatrix = new THREE.Matrix4().lookAt(camera.position, currentTarget.current, new THREE.Vector3(0, 1, 0));
+    desiredQuat.current.setFromRotationMatrix(lookAtMatrix);
+    
+    const quatSmooth = snap ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 20);
+    currentQuat.current.slerp(desiredQuat.current, quatSmooth);
+    camera.quaternion.copy(currentQuat.current);
   });
 
   return null;

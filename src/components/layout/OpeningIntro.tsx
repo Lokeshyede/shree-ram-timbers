@@ -76,7 +76,7 @@ export function OpeningIntro({ onComplete }: OpeningIntroProps) {
             transition={{ duration: 0.6, delay: 0.55 }}
             className="mt-4 font-mono-tech text-[11px] sm:text-xs tracking-[0.22em] sm:tracking-[0.28em] uppercase text-[#a67c52]"
           >
-            From Nature to Masterpiece
+            Quality Timber. Precision Craftsmanship. Reliable Packaging.
           </motion.p>
 
           <button

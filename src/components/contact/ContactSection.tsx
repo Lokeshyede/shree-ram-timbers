@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { businessConfig, hasAnyDirectContact } from '../../config/businessConfig';
 import { TIMBER_SPECIES } from '../../config/timberConfig';
-import { PRODUCTS } from '../../data/products';
+
 import { useViewportLayout } from '../../config/responsiveLayout';
 import { MagneticButton } from '../motion/MagneticButton';
 import { EditorialReveal } from '../motion/EditorialReveal';
@@ -25,7 +25,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
   const isPortraitMobile = layoutMode === 'mobile-portrait';
   const [name, setName] = useState('');
   const [contactDetail, setContactDetail] = useState('');
-  const [interest, setInterest] = useState(prefillInterest || 'Seasoned Timber / Custom Quote');
+  const [interest, setInterest] = useState(prefillInterest || 'Industrial Wooden Packaging Box / Custom Quote');
   const [dimensions, setDimensions] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -42,7 +42,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
 
   const buildSummaryText = () =>
     [
-      `SHREERAM TIMBERS — Quote Enquiry`,
+      `SHREERAM TIMBERS — Industrial Quote Enquiry`,
       `Name: ${name.trim()}`,
       `Contact: ${contactDetail.trim()}`,
       `Interest: ${interest}`,
@@ -105,7 +105,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
 
   const emailHref = businessConfig.email.trim()
     ? `mailto:${businessConfig.email.trim()}?subject=${encodeURIComponent(
-        `Quote Enquiry: ${interest}`
+        `Industrial Quote Enquiry: ${interest}`
       )}&body=${encodeURIComponent(buildSummaryText())}`
     : '';
 
@@ -122,19 +122,19 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
             <>
               <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/95 p-5 backdrop-blur-md shadow-sm">
                 <span className="font-mono-tech text-[10px] tracking-[0.22em] uppercase text-[#a67c52]">
-                  13 · SHREERAM TIMBERS · Brand Reveal
+                  14 · SHREERAM TIMBERS · Brand Reveal
                 </span>
                 <h2 className="mt-1.5 font-display text-[clamp(2rem,8vw,3rem)] font-medium leading-[1.02] text-[#1a1a1a]">
-                  Let&apos;s Build Something{' '}
-                  <span className="italic text-[#a67c52]">Timeless.</span>
+                  Let&apos;s Build Reliable{' '}
+                  <span className="italic text-[#a67c52]">Solutions.</span>
                 </h2>
               </div>
               {/* Clear unobstructed stage window for rotating 3D wood ST brand emblem */}
               <div aria-hidden="true" className="min-h-[34dvh] w-full pointer-events-none" />
               <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white p-5 shadow-sm">
                 <p className="text-xs sm:text-sm text-[#4a453e] leading-relaxed">
-                  Share your timber requirements, architectural door measurements, or custom
-                  furniture enquiry. Our team responds directly once project details are received.
+                  Share your industrial packaging requirements, door frame measurements, or custom
+                  wooden crate enquiry. Our team responds directly once project details are received.
                 </p>
               </div>
             </>
@@ -146,15 +146,15 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
               <EditorialReveal>
                 <div className="rounded-3xl border border-[#1a1a1a]/10 bg-white/90 p-6 xl:p-8 backdrop-blur-md shadow-[0_16px_45px_rgba(26,26,26,0.06)]">
                   <span className="font-mono-tech text-[11px] tracking-[0.24em] uppercase text-[#a67c52]">
-                    13 · SHREERAM TIMBERS · Brand Reveal
+                    14 · SHREERAM TIMBERS · Brand Reveal
                   </span>
                   <h2 className="mt-2 font-display text-4xl xl:text-5xl font-medium leading-[1.02] text-[#1a1a1a]">
-                    Let&apos;s Build Something{' '}
-                    <span className="italic text-[#a67c52]">Timeless.</span>
+                    Let&apos;s Build Reliable{' '}
+                    <span className="italic text-[#a67c52]">Solutions.</span>
                   </h2>
                   <p className="mt-3 text-sm xl:text-base text-[#4a453e] leading-relaxed">
-                    Share your timber requirements, architectural door measurements, or custom
-                    furniture enquiry. Our team can respond directly once project details are
+                    Share your industrial packaging requirements, door frame measurements, or custom
+                    wooden crate enquiry. Our team can respond directly once project details are
                     received.
                   </p>
                 </div>
@@ -235,10 +235,10 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
         <div className="lg:col-span-6 pointer-events-auto">
           <div className="rounded-3xl border border-[#1a1a1a]/10 bg-white p-6 sm:p-10 shadow-[0_24px_75px_rgba(26,26,26,0.08)]">
             <h3 className="font-display text-3xl sm:text-4xl text-[#1a1a1a]">
-              Get a Quote
+              Get an Industrial Quote
             </h3>
             <p className="mt-1 text-xs sm:text-sm text-[#5a544c]">
-              Specify the timber species or furniture concept you would like to discuss.
+              Specify the timber species, packaging box, door frame, or custom packaging solution you would like to discuss.
             </p>
 
             {submittedRefCode ? (
@@ -346,7 +346,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                       htmlFor="quote-interest"
                       className="block font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#54351f]"
                     >
-                      Timber / Product Selection
+                      Product Category
                     </label>
                     <select
                       id="quote-interest"
@@ -354,17 +354,27 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                       onChange={(e) => setInterest(e.target.value)}
                       className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-base sm:text-sm text-[#1a1a1a] focus:border-[#54351f] focus:bg-white focus:outline-none"
                     >
-                      <option value="Seasoned Timber / Custom Quote">
-                        Seasoned Timber / Custom Quote
+                      <option value="Industrial Wooden Packaging Box / Custom Quote">
+                        Industrial Wooden Packaging Box / Custom Quote
+                      </option>
+                      <option value="Industrial Wooden Crate">
+                        Industrial Wooden Crate
+                      </option>
+                      <option value="Wooden Pallet">
+                        Wooden Pallet
+                      </option>
+                      <option value="Wooden Door Frame (Chaukhat)">
+                        Wooden Door Frame (Chaukhat)
+                      </option>
+                      <option value="Wooden Window Frame">
+                        Wooden Window Frame
+                      </option>
+                      <option value="Custom Industrial Packaging">
+                        Custom Industrial Packaging
                       </option>
                       {TIMBER_SPECIES.map((s) => (
                         <option key={s.id} value={`Timber Species: ${s.name}`}>
                           Timber Species: {s.name} (Sample)
-                        </option>
-                      ))}
-                      {PRODUCTS.map((p) => (
-                        <option key={p.id} value={p.name}>
-                          {p.name} ({p.category})
                         </option>
                       ))}
                     </select>
@@ -382,7 +392,7 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                       type="text"
                       value={dimensions}
                       onChange={(e) => setDimensions(e.target.value)}
-                      placeholder="e.g., 6ft x 3ft table, 4 doors"
+                      placeholder="e.g., L1200xW1000xH144mm pallet, 100 boxes"
                       className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-base sm:text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -393,14 +403,14 @@ export function ContactSection({ prefillInterest = '' }: ContactSectionProps) {
                     htmlFor="quote-notes"
                     className="block font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#54351f]"
                   >
-                    Project Notes
+                    Project Requirements
                   </label>
                   <textarea
                     id="quote-notes"
                     rows={3}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share preferred wood tone, finish expectations, or project timeline..."
+                    placeholder="Share load requirements, ISPM-15 needs, delivery location, timeline, or special specifications..."
                     className="mt-1.5 w-full rounded-xl border border-[#1a1a1a]/15 bg-[#f8f7f4] px-4 py-3 text-base sm:text-sm text-[#1a1a1a] placeholder-[#6b655d]/60 focus:border-[#54351f] focus:bg-white focus:outline-none"
                   />
                 </div>

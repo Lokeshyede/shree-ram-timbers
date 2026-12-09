@@ -14,7 +14,7 @@ import type { SceneId } from '../../types';
 const NAV_LINKS: { label: string; id: SceneId }[] = [
   { label: 'Story', id: 'about' },
   { label: 'Timber', id: 'collection' },
-  { label: 'Assemblies', id: 'table' },
+  { label: 'Packaging', id: 'packaging-box' },
   { label: 'Showroom', id: 'showroom' },
   { label: 'Catalogue', id: 'catalogue' },
   { label: 'Gallery', id: 'gallery' },

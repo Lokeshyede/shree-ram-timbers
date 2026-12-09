@@ -20,10 +20,17 @@ export function LightingController({
 }: LightingControllerProps) {
   const { scene } = useThree();
   const ambientRef = useRef<THREE.AmbientLight>(null);
+  const hemisphereRef = useRef<THREE.HemisphereLight>(null);
   const keyLightRef = useRef<THREE.DirectionalLight>(null);
+  const fillLightRef = useRef<THREE.DirectionalLight>(null);
+  const rimLightRef = useRef<THREE.DirectionalLight>(null);
+  const topLightRef = useRef<THREE.DirectionalLight>(null);
   const targetBg = useRef(new THREE.Color('#ffffff'));
   const currentBg = useRef(new THREE.Color('#ffffff'));
   const targetKeyPos = useRef(new THREE.Vector3(5, 8, 6));
+  const targetFillPos = useRef(new THREE.Vector3(-6, 4.5, -3));
+  const targetRimPos = useRef(new THREE.Vector3(0, 4, -6));
+  const targetTopPos = useRef(new THREE.Vector3(0, 8, 0));
   const lastJumpRef = useRef(0);
 
   useFrame((_, delta) => {
@@ -32,6 +39,7 @@ export function LightingController({
     lastJumpRef.current = timelineState.jumpSerial;
     const smooth = jumped ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 18);
 
+    // Background color interpolation
     targetBg.current.setHex(atmo.bgColorHex);
     currentBg.current.lerp(targetBg.current, smooth);
     if (scene.background instanceof THREE.Color) {
@@ -44,6 +52,7 @@ export function LightingController({
       scene.fog.color.copy(currentBg.current);
     }
 
+    // Ambient light
     if (ambientRef.current) {
       ambientRef.current.intensity = THREE.MathUtils.lerp(
         ambientRef.current.intensity,
@@ -52,6 +61,16 @@ export function LightingController({
       );
     }
 
+    // Hemisphere light for natural sky/ground bounce
+    if (hemisphereRef.current) {
+      hemisphereRef.current.intensity = THREE.MathUtils.lerp(
+        hemisphereRef.current.intensity,
+        atmo.ambientIntensity * 0.85,
+        smooth
+      );
+    }
+
+    // Key light (main studio softbox)
     if (keyLightRef.current) {
       keyLightRef.current.intensity = THREE.MathUtils.lerp(
         keyLightRef.current.intensity,
@@ -64,6 +83,41 @@ export function LightingController({
         atmo.keyLightPosition[2]
       );
       keyLightRef.current.position.lerp(targetKeyPos.current, smooth);
+      // Update shadow camera to follow key light
+      keyLightRef.current.shadow.camera.updateProjectionMatrix();
+    }
+
+    // Fill light (cool side fill)
+    if (fillLightRef.current) {
+      fillLightRef.current.intensity = THREE.MathUtils.lerp(
+        fillLightRef.current.intensity,
+        atmo.keyLightIntensity * 0.35,
+        smooth
+      );
+      targetFillPos.current.set(-6, 4.5, -3);
+      fillLightRef.current.position.lerp(targetFillPos.current, smooth);
+    }
+
+    // Rim light (warm edge highlight)
+    if (rimLightRef.current) {
+      rimLightRef.current.intensity = THREE.MathUtils.lerp(
+        rimLightRef.current.intensity,
+        atmo.keyLightIntensity * 0.28,
+        smooth
+      );
+      targetRimPos.current.set(0, 4, -6);
+      rimLightRef.current.position.lerp(targetRimPos.current, smooth);
+    }
+
+    // Top light (overhead studio softbox)
+    if (topLightRef.current) {
+      topLightRef.current.intensity = THREE.MathUtils.lerp(
+        topLightRef.current.intensity,
+        atmo.keyLightIntensity * 0.45,
+        smooth
+      );
+      targetTopPos.current.set(0, 9, 0);
+      topLightRef.current.position.lerp(targetTopPos.current, smooth);
     }
   });
 
@@ -71,70 +125,135 @@ export function LightingController({
     <>
       {/* Pure White Architectural Studio Cyclorama Backdrop & Fog */}
       <color attach="background" args={['#ffffff']} />
-      <fogExp2 attach="fog" args={['#ffffff', 0.015]} />
+      <fogExp2 attach="fog" args={['#ffffff', 0.012]} />
 
-      {/* Soft Studio Ambient + Natural Bounce Illumination */}
-      <ambientLight ref={ambientRef} intensity={0.86} color="#ffffff" />
-      <hemisphereLight args={['#ffffff', '#efe8dc', 0.72]} />
+      {/* Soft Studio Ambient - Base Illumination */}
+      <ambientLight ref={ambientRef} intensity={0.9} color="#ffffff" />
+      
+      {/* Hemisphere Light - Natural Sky/Ground Bounce */}
+      <hemisphereLight ref={hemisphereRef} args={['#ffffff', '#f0ebe0', 0.78]} />
 
-      {/* Primary Studio Softbox Key Light casting crisp subtle shadows */}
+      {/* Primary Studio Softbox Key Light - Large rectangular source for soft shadows */}
       <directionalLight
         ref={keyLightRef}
         position={[5, 8, 6]}
-        intensity={2.05}
-        color="#fff8ef"
+        intensity={2.15}
+        color="#fff9f0"
         castShadow={enableShadows}
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
-        shadow-camera-near={1}
-        shadow-camera-far={30}
-        shadow-camera-left={-7.5}
-        shadow-camera-right={7.5}
-        shadow-camera-top={7.5}
-        shadow-camera-bottom={-7.5}
-        shadow-bias={-0.0001}
-        shadow-normalBias={0.025}
+        shadow-camera-near={0.5}
+        shadow-camera-far={35}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
+        shadow-bias={-0.00008}
+        shadow-normalBias={0.03}
       />
 
-      {/* Cool Architectural Studio Side Fill */}
-      <directionalLight position={[-6, 4.5, -3]} intensity={0.8} color="#eef3f7" />
+      {/* Cool Architectural Studio Side Fill - Simulates large window/reflector */}
+      <directionalLight
+        ref={fillLightRef}
+        position={[-6, 4.5, -3]}
+        intensity={0.75}
+        color="#eef5fb"
+      />
 
-      {/* Warm Back Edge Rim Highlight for chamfered wood bevels */}
-      <directionalLight position={[0, 4, -6]} intensity={0.7} color="#ffe9cf" />
+      {/* Warm Back Edge Rim Highlight - Accentuates chamfered bevels */}
+      <directionalLight
+        ref={rimLightRef}
+        position={[0, 4, -6]}
+        intensity={0.65}
+        color="#fff0e0"
+      />
 
-      {/* Local Procedural Studio Environment (zero external network fetches) */}
-      <Environment resolution={128}>
+      {/* Overhead Studio Top Light - Large ceiling softbox for clean top-down illumination */}
+      <directionalLight
+        ref={topLightRef}
+        position={[0, 9, 0]}
+        intensity={0.95}
+        color="#fffff5"
+        castShadow={false}
+      />
+
+      {/* Local Procedural Studio Environment - Rectangular Lightformers for realistic reflections */}
+      <Environment resolution={256}>
         <group rotation={[-Math.PI / 3, 0, 0]}>
+          {/* Main ceiling softbox - Large overhead */}
           <Lightformer
             form="rect"
-            intensity={1.7}
+            intensity={2.2}
             color="#ffffff"
-            scale={[10, 5, 1]}
-            position={[0, 5, -5]}
+            scale={[14, 8, 1]}
+            position={[0, 7, -6]}
           />
+          {/* Front key reflector - Large white card */}
           <Lightformer
             form="rect"
-            intensity={1.1}
-            color="#fff3e2"
-            scale={[6, 4, 1]}
-            position={[6, 2, 2]}
-            target={[0, 0, 0]}
+            intensity={1.4}
+            color="#fffaf0"
+            scale={[10, 5, 1]}
+            position={[0, 4, -8]}
+            target={[0, 0.5, 0]}
           />
+          {/* Right side fill card */}
+          <Lightformer
+            form="rect"
+            intensity={1.0}
+            color="#f0f4fb"
+            scale={[7, 5, 1]}
+            position={[8, 3, 2]}
+            target={[0, 0.5, 0]}
+          />
+          {/* Left side fill card */}
           <Lightformer
             form="rect"
             intensity={0.9}
-            color="#f5f8fc"
-            scale={[6, 4, 1]}
-            position={[-6, 2, 2]}
-            target={[0, 0, 0]}
+            color="#faf8f0"
+            scale={[7, 5, 1]}
+            position={[-8, 3, 2]}
+            target={[0, 0.5, 0]}
+          />
+          {/* Back rim reflector - Warm edge kick */}
+          <Lightformer
+            form="rect"
+            intensity={0.7}
+            color="#fff3e8"
+            scale={[8, 4, 1]}
+            position={[0, 3.5, 7]}
+            target={[0, 0.8, 0]}
+          />
+          {/* Small accent highlights for wood grain sparkle */}
+          <Lightformer
+            form="rect"
+            intensity={0.5}
+            color="#ffffff"
+            scale={[2, 1, 1]}
+            position={[4, 5, -4]}
+            target={[0.8, 0.3, 0]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={0.4}
+            color="#fff8ef"
+            scale={[2, 1, 1]}
+            position={[-4, 5, -4]}
+            target={[-0.8, 0.3, 0]}
           />
         </group>
       </Environment>
 
-      {/* Circular Shadow-Catcher Studio Floor well inside shadow camera frustum */}
+      {/* Circular Shadow-Catcher Studio Floor - Large enough for all products */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.451, 0]} receiveShadow>
-        <circleGeometry args={[6.8, 48]} />
-        <shadowMaterial transparent opacity={0.18} color="#3b2616" />
+        <circleGeometry args={[8.5, 64]} />
+        <shadowMaterial transparent opacity={0.16} color="#3d2818" />
+      </mesh>
+
+      {/* Secondary larger shadow catcher for far exploded pieces */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.451, 0]} receiveShadow>
+        <circleGeometry args={[14, 64]} />
+        <shadowMaterial transparent opacity={0.06} color="#3d2818" />
       </mesh>
     </>
   );

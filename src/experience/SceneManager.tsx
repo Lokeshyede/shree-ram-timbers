@@ -1,7 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { SCENE_SEQUENCE } from '../config/sceneConfig';
-import { timelineState } from '../animations/scrollController';
+import {
+  subscribeDebugOverride,
+  timelineState,
+} from '../animations/scrollController';
 import { computeSceneEnvelopes, type SceneWeightEnvelope } from '../animations/transformationTimeline';
 import { lerp } from '../animations/assemblyTimeline';
 import { LightingController } from './LightingController';
@@ -10,11 +13,12 @@ import { DustParticles } from './DustParticles';
 import { HeroTimberScene } from '../scenes/HeroTimberScene';
 import { TimberProcessingScene } from '../scenes/TimberProcessingScene';
 import { TimberCollectionScene } from '../scenes/TimberCollectionScene';
-import { TableAssemblyScene } from '../scenes/TableAssemblyScene';
-import { ChairAssemblyScene } from '../scenes/ChairAssemblyScene';
-import { DoorAssemblyScene } from '../scenes/DoorAssemblyScene';
-import { BedAssemblyScene } from '../scenes/BedAssemblyScene';
-import { WardrobeAssemblyScene } from '../scenes/WardrobeAssemblyScene';
+import { PackagingBoxAssemblyScene } from '../scenes/PackagingBoxAssemblyScene';
+import { IndustrialCrateAssemblyScene } from '../scenes/IndustrialCrateAssemblyScene';
+import { WoodenPalletAssemblyScene } from '../scenes/WoodenPalletAssemblyScene';
+import { DoorFrameAssemblyScene } from '../scenes/DoorFrameAssemblyScene';
+import { WindowFrameAssemblyScene } from '../scenes/WindowFrameAssemblyScene';
+import { CustomPackagingAssemblyScene } from '../scenes/CustomPackagingAssemblyScene';
 import { CraftsmanshipScene } from '../scenes/CraftsmanshipScene';
 import { ShowroomScene } from '../scenes/ShowroomScene';
 import { BrandRevealScene } from '../scenes/BrandRevealScene';
@@ -71,11 +75,12 @@ function ScrollProgressUpdater({
     envelopes.hero.current = computed.hero;
     envelopes.about.current = computed.about;
     envelopes.collection.current = computed.collection;
-    envelopes.table.current = computed.table;
-    envelopes.chair.current = computed.chair;
-    envelopes.door.current = computed.door;
-    envelopes.bed.current = computed.bed;
-    envelopes.wardrobe.current = computed.wardrobe;
+    envelopes['packaging-box'].current = computed['packaging-box'];
+    envelopes['industrial-crate'].current = computed['industrial-crate'];
+    envelopes['wooden-pallet'].current = computed['wooden-pallet'];
+    envelopes['door-frame'].current = computed['door-frame'];
+    envelopes['window-frame'].current = computed['window-frame'];
+    envelopes['custom-packaging'].current = computed['custom-packaging'];
     envelopes.craftsmanship.current = computed.craftsmanship;
     envelopes.showroom.current = computed.showroom;
     envelopes.contact.current = computed.contact;
@@ -85,14 +90,24 @@ function ScrollProgressUpdater({
 }
 
 export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
+  const [debugBounds, setDebugBounds] = useState(false);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    return subscribeDebugOverride((dbg) => {
+      setDebugBounds(dbg.active && dbg.showBounds);
+    });
+  }, []);
+
   const heroEnv = useRef(defaultEnvelope());
   const aboutEnv = useRef(defaultEnvelope());
   const collectionEnv = useRef(defaultEnvelope());
-  const tableEnv = useRef(defaultEnvelope());
-  const chairEnv = useRef(defaultEnvelope());
-  const doorEnv = useRef(defaultEnvelope());
-  const bedEnv = useRef(defaultEnvelope());
-  const wardrobeEnv = useRef(defaultEnvelope());
+  const packagingBoxEnv = useRef(defaultEnvelope());
+  const industrialCrateEnv = useRef(defaultEnvelope());
+  const woodenPalletEnv = useRef(defaultEnvelope());
+  const doorFrameEnv = useRef(defaultEnvelope());
+  const windowFrameEnv = useRef(defaultEnvelope());
+  const customPackagingEnv = useRef(defaultEnvelope());
   const craftsmanshipEnv = useRef(defaultEnvelope());
   const showroomEnv = useRef(defaultEnvelope());
   const catalogueEnv = useRef(defaultEnvelope());
@@ -103,11 +118,12 @@ export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
     hero: heroEnv,
     about: aboutEnv,
     collection: collectionEnv,
-    table: tableEnv,
-    chair: chairEnv,
-    door: doorEnv,
-    bed: bedEnv,
-    wardrobe: wardrobeEnv,
+    'packaging-box': packagingBoxEnv,
+    'industrial-crate': industrialCrateEnv,
+    'wooden-pallet': woodenPalletEnv,
+    'door-frame': doorFrameEnv,
+    'window-frame': windowFrameEnv,
+    'custom-packaging': customPackagingEnv,
     craftsmanship: craftsmanshipEnv,
     showroom: showroomEnv,
     catalogue: catalogueEnv,
@@ -136,11 +152,12 @@ export function SceneManager({ quality, reducedMotion }: SceneManagerProps) {
       <HeroTimberScene envelopeRef={heroEnv} />
       <TimberProcessingScene envelopeRef={aboutEnv} />
       <TimberCollectionScene envelopeRef={collectionEnv} />
-      <TableAssemblyScene envelopeRef={tableEnv} />
-      <ChairAssemblyScene envelopeRef={chairEnv} />
-      <DoorAssemblyScene envelopeRef={doorEnv} />
-      <BedAssemblyScene envelopeRef={bedEnv} />
-      <WardrobeAssemblyScene envelopeRef={wardrobeEnv} />
+      <PackagingBoxAssemblyScene envelopeRef={packagingBoxEnv} showDebugBounds={debugBounds} />
+      <IndustrialCrateAssemblyScene envelopeRef={industrialCrateEnv} showDebugBounds={debugBounds} />
+      <WoodenPalletAssemblyScene envelopeRef={woodenPalletEnv} showDebugBounds={debugBounds} />
+      <DoorFrameAssemblyScene envelopeRef={doorFrameEnv} showDebugBounds={debugBounds} />
+      <WindowFrameAssemblyScene envelopeRef={windowFrameEnv} showDebugBounds={debugBounds} />
+      <CustomPackagingAssemblyScene envelopeRef={customPackagingEnv} showDebugBounds={debugBounds} />
       <CraftsmanshipScene envelopeRef={craftsmanshipEnv} />
       <ShowroomScene envelopeRef={showroomEnv} />
       <BrandRevealScene envelopeRef={contactEnv} />

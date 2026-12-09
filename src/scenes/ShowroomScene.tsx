@@ -1,25 +1,26 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { WoodenTable } from '../models/WoodenTable';
-import { WoodenChair } from '../models/WoodenChair';
-import { WoodenDoor } from '../models/WoodenDoor';
-import { WoodenBed } from '../models/WoodenBed';
-import { WoodenWardrobe } from '../models/WoodenWardrobe';
-import { WoodenShelf } from '../models/WoodenShelf';
+import { WoodenPackagingBox } from '../models/WoodenPackagingBox';
+import { IndustrialWoodenCrate } from '../models/IndustrialWoodenCrate';
+import { WoodenPallet } from '../models/WoodenPallet';
+import { WoodenDoorFrame } from '../models/WoodenDoorFrame';
+import { WoodenWindowFrame } from '../models/WoodenWindowFrame';
+import { CustomIndustrialPackaging } from '../models/CustomIndustrialPackaging';
 import { getBeveledTimberGeometry } from '../models/BeveledWoodGeometry';
 import { useWoodMaterial } from '../materials/WoodMaterial';
 import { setShowroomFocusIndex } from '../animations/scrollController';
 import { clamp01, lerp, rangeProgress } from '../animations/assemblyTimeline';
 import type { SceneWeightEnvelope } from '../animations/transformationTimeline';
 
+// Showroom hotspot positions for industrial products
 const RING_POSITIONS: [number, number, number][] = [
-  [0, 0.02, 0.25],       // Table
-  [-1.4, 0.02, 0.4],     // Chair
-  [-2.75, 0.02, -1.75],  // Door
-  [2.65, 0.02, -1.15],   // Bed
-  [0.45, 0.02, -2.75],   // Wardrobe
-  [-1.65, 0.02, -2.55],  // Shelf
+  [0, 0.02, 0.25],       // Packaging Box
+  [-1.68, 0.02, 0.45],    // Industrial Crate
+  [-2.75, 0.02, -1.75],  // Wooden Pallet
+  [2.65, 0.02, -1.15],   // Door Frame
+  [0.45, 0.02, -2.75],   // Window Frame
+  [-1.65, 0.02, -2.55],  // Custom Packaging
 ];
 
 export function ShowroomScene({
@@ -104,6 +105,7 @@ export function ShowroomScene({
         />
       ))}
 
+      {/* 1. Industrial Wooden Packaging Box */}
       <group
         position={[0, 0, 0.25]}
         scale={0.7}
@@ -111,31 +113,34 @@ export function ShowroomScene({
         onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = 'auto'; }}
       >
-        <WoodenTable species="teak" assemblyProgress={1} />
+        <WoodenPackagingBox species="sal" assemblyProgress={1} />
       </group>
 
+      {/* 2. Industrial Wooden Crate */}
       <group
-        position={[-1.4, 0, 0.4]}
+        position={[-1.68, 0, 0.45]}
         rotation={[0, 0.55, 0]}
         scale={0.82}
         onClick={handleSelect(1)}
         onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = 'auto'; }}
       >
-        <WoodenChair species="hardwood" assemblyProgress={1} />
+        <IndustrialWoodenCrate species="pine" assemblyProgress={1} />
       </group>
 
+      {/* 3. Wooden Pallet */}
       <group
         position={[-2.75, 0, -1.75]}
         rotation={[0, 0.42, 0]}
-        scale={0.82}
+        scale={0.72}
         onClick={handleSelect(2)}
         onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = 'auto'; }}
       >
-        <WoodenDoor species="sal" assemblyProgress={1} openProgress={0.18} />
+        <WoodenPallet species="hardwood" assemblyProgress={1} />
       </group>
 
+      {/* 4. Wooden Door Frame (Chaukhat) */}
       <group
         position={[2.65, 0, -1.15]}
         rotation={[0, -0.42, 0]}
@@ -144,9 +149,10 @@ export function ShowroomScene({
         onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = 'auto'; }}
       >
-        <WoodenBed species="teak" assemblyProgress={1} />
+        <WoodenDoorFrame species="teak" assemblyProgress={1} />
       </group>
 
+      {/* 5. Wooden Window Frame */}
       <group
         position={[0.45, 0, -2.75]}
         rotation={[0, -0.1, 0]}
@@ -155,9 +161,10 @@ export function ShowroomScene({
         onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = 'auto'; }}
       >
-        <WoodenWardrobe species="hardwood" assemblyProgress={1} doorOpen={0.38} />
+        <WoodenWindowFrame species="sal" assemblyProgress={1} />
       </group>
 
+      {/* 6. Custom Industrial Packaging */}
       <group
         position={[-1.65, 0, -2.55]}
         rotation={[0, 0.25, 0]}
@@ -166,7 +173,7 @@ export function ShowroomScene({
         onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = 'auto'; }}
       >
-        <WoodenShelf species="pine" />
+        <CustomIndustrialPackaging species="hardwood" assemblyProgress={1} />
       </group>
     </group>
   );

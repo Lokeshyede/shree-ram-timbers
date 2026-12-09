@@ -23,95 +23,119 @@ interface AssemblyChapterConfig {
 
 const ASSEMBLY_CHAPTERS: AssemblyChapterConfig[] = [
   {
-    id: 'table',
+    id: 'packaging-box',
     indexLabel: '04',
-    eyebrow: 'Timber to Wooden Table',
-    heading: 'Crafted from',
-    accentWord: 'Nature.',
+    eyebrow: 'Timber to Packaging Box',
+    heading: 'Engineered for',
+    accentWord: 'Heavy-Duty Transport.',
     description:
-      'Loose timber billets separate in space, rotate into vertical legs, interlock with H-stretcher rails, and join under solid chamfered tabletop planks.',
+      'Reinforced wooden planks and structural beams assemble into a heavy-duty packaging box with base stringers for forklift handling, corner posts for stacking strength, and a secure removable lid.',
     stages: [
-      'Separate planks & billets',
-      'Exploded arrangement',
-      'Vertical leg lock',
-      'Apron & H-stretcher join',
-      'Chamfered tabletop',
+      'Organized raw timber kit',
+      'Skids & base floor lock in',
+      'Front, rear & side walls',
+      'Corner posts & exterior battens',
+      'Open hollow box inspection',
+      'Lid lowers & finished showcase',
     ],
-    productId: 'prod-dining-table',
+    productId: 'prod-packaging-box',
     align: 'left',
     desktopHeightClass: 'min-h-[250vh]',
   },
   {
-    id: 'chair',
+    id: 'industrial-crate',
     indexLabel: '05',
-    eyebrow: 'Table to Wooden Chair',
+    eyebrow: 'Packaging Box to Crate',
     heading: 'Designed for',
-    accentWord: 'Everyday Elegance.',
+    accentWord: 'Ventilated Storage.',
     description:
-      'Components reconfigure smoothly into slender tapered legs, contoured seat planks, and ergonomic backrest slats.',
+      'Components reconfigure into an open-slatted industrial crate with precision-spaced slats for airflow, reinforced corner posts, and a stackable frame for warehouse efficiency.',
     stages: [
-      'Component transition',
-      'Tapered front & rear legs',
-      'Slatted seat frame',
-      'Ergonomic backrest rails',
+      'Organized raw timber kit',
+      'Base skids & floor planks',
+      'Corner posts & collar rails',
+      'Front & rear ventilated slats',
+      'Left & right slats complete crate',
     ],
-    productId: 'prod-dining-chair',
+    productId: 'prod-industrial-crate',
     align: 'right',
     desktopHeightClass: 'min-h-[245vh]',
   },
   {
-    id: 'door',
+    id: 'wooden-pallet',
     indexLabel: '06',
-    eyebrow: 'Wooden Door Assembly',
-    heading: 'Open the Door to',
-    accentWord: 'Timeless Quality.',
+    eyebrow: 'Wooden Pallet Assembly',
+    heading: 'Built for',
+    accentWord: 'Material Handling.',
     description:
-      'Timber stiles rise as outer jamb frames assemble, twin raised solid panels slide into grooves, brass hardware locks in, and the door swings open.',
+      'Three longitudinal stringers position for 4-way forklift entry, bottom deck boards seat at outer edges, and top deck boards populate sequentially to form a high-capacity pallet deck.',
     stages: [
-      'Jamb frame & stiles',
-      'Raised panel insertion',
-      'Brass lockset hardware',
-      'Smooth door swing reveal',
+      'Organized raw timber boards',
+      'Bottom skids seat on floor',
+      '3 perpendicular stringers align',
+      '5 flat inner top deck boards',
+      'Chamfered lead edges finish deck',
     ],
-    productId: 'prod-panel-door',
+    productId: 'prod-wooden-pallet',
     align: 'left',
     desktopHeightClass: 'min-h-[245vh]',
   },
   {
-    id: 'bed',
+    id: 'door-frame',
     indexLabel: '07',
-    eyebrow: 'Wooden Bed Assembly',
-    heading: 'Built for Comfort.',
-    accentWord: 'Made to Last.',
+    eyebrow: 'Door Frame (Chaukhat) Assembly',
+    heading: 'Precision in',
+    accentWord: 'Traditional Joinery.',
     description:
-      'Heavy corner posts anchor side rails and a central load spine before twelve timber slats cascade cleanly beneath a paneled headboard.',
+      'Two vertical jambs with holdfast recesses rise upright, the horizontal head member engages mortise-and-tenon joints, and rebate strips seat for door shutter seating.',
     stages: [
-      'Corner posts & side rails',
-      'Central spine beam',
-      '12 cascading timber slats',
-      'Headboard & footboard',
+      'Raw milled Chaukhat members',
+      'Left & right jambs align',
+      'Stepped shutter rebate pocket',
+      'Horned horizontal head locks on',
+      'Masonry holdfasts & 3-sided frame',
     ],
-    productId: 'prod-platform-bed',
+    productId: 'prod-door-frame',
     align: 'left',
     desktopHeightClass: 'min-h-[245vh]',
   },
   {
-    id: 'wardrobe',
+    id: 'window-frame',
     indexLabel: '08',
-    eyebrow: 'Wardrobe & Cabinet',
-    heading: 'Precision in',
-    accentWord: 'Every Detail.',
+    eyebrow: 'Window Frame Assembly',
+    heading: 'Crafted for',
+    accentWord: 'Architectural Glazing.',
     description:
-      'Tall gable panels rise to meet plinth and top cornice before shelves, hanging rail, twin drawers, and fluted doors swing open.',
+      'Sill positions with drainage slots, jambs rise with rebate grooves, head locks in, and optional central mullion divides the frame for multi-pane glazing.',
     stages: [
-      'Side gables & cornice',
-      'Shelves & brass rail',
-      'Twin base drawers',
-      'Fluted door reveal',
+      'Raw frame components',
+      'Horned sill & drip lip',
+      'Rebated side jambs & mullion',
+      'Top horned head closure',
+      'Sill weep blocks & finished frame',
     ],
-    productId: 'prod-fluted-wardrobe',
+    productId: 'prod-window-frame',
     align: 'right',
-    disclaimer: 'Sample concept design pending custom wardrobe specifications.',
+    desktopHeightClass: 'min-h-[245vh]',
+  },
+  {
+    id: 'custom-packaging',
+    indexLabel: '09',
+    eyebrow: 'Custom Industrial Packaging',
+    heading: 'Engineered for',
+    accentWord: 'Specialized Requirements.',
+    description:
+      'Modular components demonstrate configurable base frames, internal reinforcements, panel systems, diagonal bracing, and integrated lifting points for forklift and crane handling.',
+    stages: [
+      'Raw machinery crate timber',
+      'Skids, fork sleeves & deck',
+      'Posts, collar & hollow walls',
+      'Vertical stiffener & X-bracing',
+      'Removable lid & crane hoist lugs',
+    ],
+    productId: 'prod-custom-packaging',
+    align: 'left',
+    disclaimer: 'Sample concept design pending custom engineering specifications.',
     desktopHeightClass: 'min-h-[245vh]',
   },
 ];
@@ -140,7 +164,7 @@ export function AssemblyStorySections({
         const activeStageIdx = isChapterActive
           ? Math.min(
               ch.stages.length - 1,
-              Math.floor(rangeProgress(activeSceneProgress, 0.04, 0.84) * ch.stages.length)
+              Math.floor(rangeProgress(activeSceneProgress, 0.02, 0.94) * ch.stages.length)
             )
           : 0;
 
@@ -150,9 +174,9 @@ export function AssemblyStorySections({
               key={ch.id}
               id={ch.id}
               data-scene-id={ch.id}
-              className="relative min-h-[245svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
+              className="relative min-h-[272svh] px-4 sm:px-6 pointer-events-none scroll-mt-16"
             >
-              <div className="sticky top-0 h-[100dvh] flex flex-col justify-between pt-[74px] pb-4">
+              <div className="sticky top-0 h-[100dvh] flex flex-col justify-between pt-[78px] pb-4">
                 {/* Top Zone: Chapter Header Above 3D Assembly */}
                 <div className="mx-auto w-full max-w-2xl pointer-events-auto">
                   <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/92 px-4 py-3 sm:px-6 sm:py-4 backdrop-blur-md shadow-sm">
@@ -186,7 +210,7 @@ export function AssemblyStorySections({
                       {ch.stages.map((st, idx) => {
                         const isStageActive = idx === activeStageIdx;
                         const targetStageP =
-                          0.06 + (idx / Math.max(1, ch.stages.length - 1)) * 0.76;
+                          0.05 + (idx / Math.max(1, ch.stages.length - 1)) * 0.89;
                         return (
                           <button
                             key={idx}

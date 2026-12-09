@@ -4,11 +4,12 @@ export type SceneId =
   | 'hero'
   | 'about'
   | 'collection'
-  | 'table'
-  | 'chair'
-  | 'door'
-  | 'bed'
-  | 'wardrobe'
+  | 'packaging-box'
+  | 'industrial-crate'
+  | 'wooden-pallet'
+  | 'door-frame'
+  | 'window-frame'
+  | 'custom-packaging'
   | 'craftsmanship'
   | 'showroom'
   | 'catalogue'
@@ -18,20 +19,21 @@ export type SceneId =
 export type ProductCategory =
   | 'All'
   | 'Timber'
-  | 'Tables'
-  | 'Chairs'
-  | 'Doors'
-  | 'Beds'
-  | 'Storage';
+  | 'Packaging Boxes'
+  | 'Industrial Crates'
+  | 'Pallets'
+  | 'Door Frames'
+  | 'Window Frames'
+  | 'Custom Packaging';
 
 export type ModelType =
   | 'timber-block'
-  | 'table'
-  | 'chair'
-  | 'door'
-  | 'bed'
-  | 'wardrobe'
-  | 'shelf';
+  | 'packaging-box'
+  | 'industrial-crate'
+  | 'wooden-pallet'
+  | 'door-frame'
+  | 'window-frame'
+  | 'custom-packaging';
 
 export interface TimberSpeciesSpec {
   id: WoodSpeciesId;
@@ -81,10 +83,10 @@ export interface GalleryItem {
   visualVariant:
     | 'endgrain'
     | 'teak-planks'
-    | 'table-joinery'
-    | 'door-relief'
-    | 'bed-slats'
-    | 'wardrobe-fluted';
+    | 'box-joinery'
+    | 'chaukhat-mortise'
+    | 'crate-slats'
+    | 'custom-bracing';
 }
 
 export interface ShowroomHotspot {

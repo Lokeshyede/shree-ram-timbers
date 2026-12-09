@@ -26,7 +26,7 @@ export interface BusinessConfig {
 
 export const businessConfig: BusinessConfig = {
   brandName: 'SHREERAM TIMBERS',
-  tagline: 'Premium Timber. Timeless Craftsmanship.',
+  tagline: 'Quality Timber. Precision Craftsmanship. Reliable Packaging.',
   phone: '',
   whatsappNumber: '',
   email: '',

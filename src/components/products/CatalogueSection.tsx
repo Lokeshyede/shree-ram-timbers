@@ -9,11 +9,12 @@ import type { ProductCategory, ProductItem } from '../../types';
 const CATEGORIES: ProductCategory[] = [
   'All',
   'Timber',
-  'Tables',
-  'Chairs',
-  'Doors',
-  'Beds',
-  'Storage',
+  'Packaging Boxes',
+  'Industrial Crates',
+  'Pallets',
+  'Door Frames',
+  'Window Frames',
+  'Custom Packaging',
 ];
 
 interface CatalogueSectionProps {
@@ -42,15 +43,16 @@ export function CatalogueSection({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <EditorialReveal>
             <span className="font-mono-tech text-[11px] tracking-[0.24em] uppercase text-[#a67c52]">
-              11 · Product Catalogue
+              12 · Product Catalogue
             </span>
             <h2 className="mt-3 font-display text-3xl sm:text-5xl lg:text-6xl font-medium text-[#1a1a1a]">
-              Timber &amp; Furniture{' '}
-              <span className="italic text-[#a67c52]">Concepts.</span>
+              Timber &amp; Industrial Packaging{' '}
+              <span className="italic text-[#a67c52]">Collection.</span>
             </h2>
             <p className="mt-3 max-w-2xl text-sm sm:text-base text-[#5a544c]">
-              Browse sample conceptual designs across raw timber profiles and architectural
-              furniture. Inspect any piece in interactive 360° 3D or request a custom quote.
+              Browse sample conceptual designs across raw timber profiles, industrial wooden packaging,
+              door frames, and custom packaging solutions. Inspect any piece in interactive 360° 3D
+              or request a custom quote.
             </p>
           </EditorialReveal>
 

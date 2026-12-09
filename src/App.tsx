@@ -6,6 +6,13 @@ import { OpeningIntro } from './components/layout/OpeningIntro';
 import HomePage from './pages/HomePage';
 
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+const LazyAssemblyDebugger = import.meta.env.DEV
+  ? lazy(() =>
+      import('./components/debug/AssemblyDebugger').then((m) => ({
+        default: m.AssemblyDebugger,
+      }))
+    )
+  : null;
 
 function getRestoredReloadScrollY(): number {
   if (typeof window === 'undefined') return 0;
@@ -54,7 +61,13 @@ function AppShell() {
         fallback={
           <div className="flex min-h-screen items-center justify-center bg-white font-mono-tech text-xs uppercase tracking-[0.2em] text-[#54351f]">
             Loading SHREERAM TIMBERS…
-          </div>
+            {/* Development-only Assembly Debug Inspector (stripped in production builds) */}
+      {import.meta.env.DEV && isHomeRoute && LazyAssemblyDebugger && (
+        <Suspense fallback={null}>
+          <LazyAssemblyDebugger />
+        </Suspense>
+      )}
+    </div>
         }
       >
         <Routes>
@@ -82,6 +95,12 @@ function AppShell() {
           />
         </Routes>
       </Suspense>
+      {/* Development-only Assembly Debug Inspector (stripped in production builds) */}
+      {import.meta.env.DEV && isHomeRoute && LazyAssemblyDebugger && (
+        <Suspense fallback={null}>
+          <LazyAssemblyDebugger />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -22,11 +22,11 @@ export function CraftsmanshipSection() {
           <div className="mx-auto w-full max-w-2xl pointer-events-auto">
             <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/92 px-4 py-3 sm:px-6 sm:py-4 backdrop-blur-md shadow-sm">
               <span className="font-mono-tech text-[10px] tracking-[0.22em] uppercase text-[#a67c52]">
-                09 · Conceptual Craftsmanship
+                10 · Industrial Timber Craftsmanship
               </span>
               <h2 className="mt-1 font-display text-[clamp(1.65rem,6.5vw,2.5rem)] font-medium leading-[1.04] text-[#1a1a1a]">
                 From Raw Form to{' '}
-                <span className="italic text-[#a67c52]">Refined Joinery.</span>
+                <span className="italic text-[#a67c52]">Industrial Precision.</span>
               </h2>
             </div>
           </div>
@@ -97,18 +97,18 @@ export function CraftsmanshipSection() {
               }`}
             >
               <span className="font-mono-tech text-[11px] tracking-[0.24em] uppercase text-[#a67c52]">
-                09 · Conceptual Craftsmanship Journey
+                10 · Industrial Timber Craftsmanship Journey
               </span>
 
               <h2 className={`font-display font-medium text-[#1a1a1a] ${isLandscapeCompact ? 'mt-1.5 text-2xl' : 'mt-3 text-4xl xl:text-5xl'}`}>
                 From Raw Form to{' '}
-                <span className="italic text-[#a67c52]">Refined Joinery.</span>
+                <span className="italic text-[#a67c52]">Industrial Precision.</span>
               </h2>
 
               {!isLandscapeCompact && (
                 <p className="mt-3 text-xs xl:text-sm text-[#5a544c] leading-relaxed">
                   A conceptual timeline tracing how timber progresses from initial selection
-                  to finished architectural presence. Click or scroll through each stage.
+                  to finished industrial wooden products. Click or scroll through each stage.
                 </p>
               )}
 

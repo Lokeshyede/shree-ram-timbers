@@ -1,28 +1,28 @@
 import { useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import { Layers, RotateCw } from 'lucide-react';
 import * as THREE from 'three';
 import { GLBModelWrapper } from '../../models/GLBModelWrapper';
 import { WoodPlank } from '../../models/WoodPlank';
-import { WoodenTable } from '../../models/WoodenTable';
-import { WoodenChair } from '../../models/WoodenChair';
-import { WoodenDoor } from '../../models/WoodenDoor';
-import { WoodenBed } from '../../models/WoodenBed';
-import { WoodenWardrobe } from '../../models/WoodenWardrobe';
-import { WoodenShelf } from '../../models/WoodenShelf';
+import { WoodenPackagingBox } from '../../models/WoodenPackagingBox';
+import { IndustrialWoodenCrate } from '../../models/IndustrialWoodenCrate';
+import { WoodenPallet } from '../../models/WoodenPallet';
+import { WoodenDoorFrame } from '../../models/WoodenDoorFrame';
+import { WoodenWindowFrame } from '../../models/WoodenWindowFrame';
+import { CustomIndustrialPackaging } from '../../models/CustomIndustrialPackaging';
 import { useAdaptiveQuality } from '../../hooks/useAdaptiveQuality';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import type { ModelType, ProductItem, WoodSpeciesId } from '../../types';
 
 const MODEL_BOUNDS: Record<ModelType, { w: number; h: number; d: number }> = {
   'timber-block': { w: 2.8, h: 1.5, d: 1.4 },
-  table: { w: 3.3, h: 2.0, d: 2.2 },
-  chair: { w: 1.9, h: 1.8, d: 1.7 },
-  door: { w: 2.1, h: 2.6, d: 1.5 },
-  bed: { w: 3.1, h: 1.9, d: 3.1 },
-  wardrobe: { w: 2.5, h: 2.5, d: 1.8 },
-  shelf: { w: 1.6, h: 2.2, d: 1.0 },
+  'packaging-box': { w: 2.1, h: 1.25, d: 1.35 },
+  'industrial-crate': { w: 1.9, h: 1.15, d: 1.3 },
+  'wooden-pallet': { w: 1.6, h: 0.45, d: 1.35 },
+  'door-frame': { w: 1.35, h: 2.15, d: 0.35 },
+  'window-frame': { w: 1.55, h: 1.4, d: 0.25 },
+  'custom-packaging': { w: 2.25, h: 1.3, d: 1.5 },
 };
 
 function ResponsiveProductCamera({
@@ -41,7 +41,7 @@ function ResponsiveProductCamera({
     camera.fov = fov;
 
     const bounds = MODEL_BOUNDS[modelType] ?? { w: 2.6, h: 2.0, d: 1.8 };
-    const spread = exploded ? 1.22 : 1.0;
+    const spread = exploded ? 1.55 : 1.0;
     const tanV = Math.tan(THREE.MathUtils.degToRad(fov * 0.5));
     const tanH = tanV * aspect;
 
@@ -67,7 +67,7 @@ function ProceduralProductModel({
   species: WoodSpeciesId;
   exploded: boolean;
 }) {
-  const explosion = exploded ? 0.52 : 0;
+  const explosion = exploded ? 1 : 0;
 
   switch (product.modelType) {
     case 'timber-block':
@@ -78,18 +78,18 @@ function ProceduralProductModel({
           <WoodPlank species={species} dimensions={[2.3, 0.14, 0.42]} position={[0, exploded ? -0.45 : -0.18, 0]} />
         </group>
       );
-    case 'table':
-      return <WoodenTable species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -0.5, 0]} />;
-    case 'chair':
-      return <WoodenChair species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -0.7, 0]} scale={1.45} />;
-    case 'door':
-      return <WoodenDoor species={species} assemblyProgress={1} openProgress={exploded ? 0.42 : 0.08} explosionFactor={explosion * 0.65} position={[0, -1.0, 0]} />;
-    case 'bed':
-      return <WoodenBed species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -0.5, 0]} scale={0.85} />;
-    case 'wardrobe':
-      return <WoodenWardrobe species={species} assemblyProgress={1} doorOpen={exploded ? 0.8 : 0.25} explosionFactor={explosion * 0.6} position={[0, -1.0, 0]} />;
-    case 'shelf':
-      return <WoodenShelf species={species} position={[0, -0.9, 0]} />;
+    case 'packaging-box':
+      return <WoodenPackagingBox species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -0.58, 0]} scale={1} />;
+    case 'industrial-crate':
+      return <IndustrialWoodenCrate species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -0.5, 0]} scale={1.08} />;
+    case 'wooden-pallet':
+      return <WoodenPallet species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -0.1, 0]} scale={1.2} />;
+    case 'door-frame':
+      return <WoodenDoorFrame species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -1.03, 0]} scale={0.95} />;
+    case 'window-frame':
+      return <WoodenWindowFrame species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -0.62, 0]} scale={1.05} />;
+    case 'custom-packaging':
+      return <CustomIndustrialPackaging species={species} assemblyProgress={1} explosionFactor={explosion} position={[0, -0.58, 0]} scale={0.92} />;
   }
 }
 
@@ -152,17 +152,10 @@ export function ProductStage3D({
           }
         />
 
-        {!quality.isLowPower && (
-          <ContactShadows
-            position={[0, -0.98, 0]}
-            opacity={0.32}
-            scale={9}
-            blur={2.4}
-            far={3.5}
-            resolution={quality.isMobile ? 128 : 256}
-            color="#3a2414"
-          />
-        )}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.06, 0]} receiveShadow>
+          <circleGeometry args={[5, 48]} />
+          <shadowMaterial transparent opacity={0.14} color="#3a2414" />
+        </mesh>
 
         <OrbitControls
           enableDamping

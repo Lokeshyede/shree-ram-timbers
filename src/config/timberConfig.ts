@@ -15,7 +15,7 @@ export const TIMBER_SPECIES: TimberSpeciesSpec[] = [
     sapwoodColor: '#c89b63',
     roughness: 0.44,
     summary:
-      'Known for straight-to-interlocked natural grain, warm golden undertones, and a smooth satin finish suitable for statement doors and architectural furniture.',
+      'Known for straight-to-interlocked natural grain, warm golden undertones, and high structural stability ideal for Chaukhat door frames, window frames, and precision industrial millwork.',
     sampleNotes: [
       'Natural oil-rich tactile sheen',
       'Balanced heartwood grain contrast',
@@ -69,7 +69,7 @@ export const TIMBER_SPECIES: TimberSpeciesSpec[] = [
     sapwoodColor: '#875a3d',
     roughness: 0.42,
     summary:
-      'Richly figured hardwood profile featuring deep chocolate heartwood waves and crisp beveled edges designed for heirloom dining and bedroom pieces.',
+      'Richly figured dense hardwood profile featuring deep heartwood waves and structural shear resistance engineered for heavy machinery bases, crates, and custom bracing.',
     sampleNotes: [
       'Fine closed-to-medium pore structure',
       'Refined low-lustre matte sheen',

@@ -64,7 +64,7 @@ export function ProductArtworkSVG({
         </g>
       )}
 
-      {modelType === 'table' && (
+      {modelType === 'packaging-box' && (
         <g>
           <rect x="65" y="102" width="270" height="22" rx="4" fill={`url(#grad-${species}-${modelType})`} />
           <rect x="65" y="102" width="270" height="22" rx="4" fill={`url(#grain-${species}-${modelType})`} />
@@ -75,70 +75,74 @@ export function ProductArtworkSVG({
         </g>
       )}
 
-      {modelType === 'chair' && (
+      {modelType === 'industrial-crate' && (
         <g>
-          <rect x="150" y="54" width="14" height="172" rx="3" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="236" y="54" width="14" height="172" rx="3" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="164" y="64" width="72" height="18" rx="3" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="164" y="92" width="72" height="14" rx="2" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="136" y="138" width="128" height="16" rx="4" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="142" y="154" width="14" height="72" rx="2" fill={spec.grainColor} />
-          <rect x="244" y="154" width="14" height="72" rx="2" fill={spec.grainColor} />
+          <rect x="65" y="80" width="270" height="22" rx="4" fill={`url(#grad-${species}-${modelType})`} />
+          <rect x="85" y="110" width="230" height="8" fill={spec.grainColor} />
+          <rect x="95" y="120" width="210" height="8" fill={spec.grainColor} />
+          <rect x="105" y="130" width="190" height="8" fill={spec.grainColor} />
+          <rect x="115" y="140" width="170" height="8" fill={spec.grainColor} />
+          <rect x="125" y="150" width="150" height="8" fill={spec.grainColor} />
+          <rect x="135" y="160" width="130" height="8" fill={spec.grainColor} />
+          <rect x="80" y="180" width="240" height="12" rx="3" fill={spec.grainColor} />
+          <rect x="70" y="200" width="260" height="12" rx="3" fill={spec.grainColor} />
         </g>
       )}
 
-      {modelType === 'door' && (
+      {modelType === 'wooden-pallet' && (
         <g>
-          <rect x="134" y="34" width="132" height="196" rx="3" fill={spec.grainColor} />
-          <rect x="146" y="46" width="108" height="182" rx="2" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="146" y="46" width="108" height="182" rx="2" fill={`url(#grain-${species}-${modelType})`} />
-          <rect x="164" y="62" width="72" height="66" rx="3" fill={spec.baseColor} stroke={spec.grainColor} strokeWidth="3" />
-          <rect x="164" y="142" width="72" height="68" rx="3" fill={spec.baseColor} stroke={spec.grainColor} strokeWidth="3" />
-          <circle cx="242" cy="136" r="5" fill="#c79e65" />
+          {/* Industrial 3-stringer heavy-duty pallet */}
+          <rect x="76" y="84" width="248" height="16" rx="2" fill={`url(#grad-${species}-${modelType})`} />
+          <rect x="76" y="106" width="248" height="14" rx="2" fill={spec.grainColor} />
+          <rect x="76" y="126" width="248" height="14" rx="2" fill={`url(#grad-${species}-${modelType})`} />
+          <rect x="76" y="146" width="248" height="14" rx="2" fill={spec.grainColor} />
+          <rect x="76" y="166" width="248" height="16" rx="2" fill={`url(#grad-${species}-${modelType})`} />
+          <rect x="88" y="182" width="24" height="28" rx="2" fill={spec.grainColor} />
+          <rect x="188" y="182" width="24" height="28" rx="2" fill={spec.grainColor} />
+          <rect x="288" y="182" width="24" height="28" rx="2" fill={spec.grainColor} />
+          <rect x="76" y="210" width="248" height="14" rx="2" fill={spec.grainColor} />
         </g>
       )}
 
-      {modelType === 'bed' && (
+      {modelType === 'door-frame' && (
         <g>
-          <rect x="74" y="68" width="16" height="158" rx="3" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="310" y="132" width="16" height="94" rx="3" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="90" y="76" width="135" height="68" rx="3" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="90" y="76" width="135" height="68" rx="3" fill={`url(#grain-${species}-${modelType})`} />
-          <rect x="84" y="146" width="234" height="24" rx="4" fill={`url(#grad-${species}-${modelType})`} />
-          <line x1="90" y1="158" x2="310" y2="158" stroke="#f8f7f4" strokeOpacity="0.45" strokeDasharray="8 6" />
+          {/* Three-sided Indian Chaukhat (jambs + horned head, open threshold) */}
+          <rect x="108" y="38" width="184" height="22" rx="2" fill={spec.grainColor} />
+          <rect x="128" y="60" width="22" height="168" rx="2" fill={`url(#grad-${species}-${modelType})`} />
+          <rect x="250" y="60" width="22" height="168" rx="2" fill={`url(#grad-${species}-${modelType})`} />
+          <rect x="150" y="60" width="6" height="168" fill={spec.baseColor} fillOpacity="0.55" />
+          <rect x="244" y="60" width="6" height="168" fill={spec.baseColor} fillOpacity="0.55" />
+          <rect x="115" y="92" width="13" height="8" rx="1" fill="#6b5c4d" />
+          <rect x="115" y="176" width="13" height="8" rx="1" fill="#6b5c4d" />
+          <rect x="272" y="92" width="13" height="8" rx="1" fill="#6b5c4d" />
+          <rect x="272" y="176" width="13" height="8" rx="1" fill="#6b5c4d" />
         </g>
       )}
 
-      {modelType === 'wardrobe' && (
+      {modelType === 'window-frame' && (
         <g>
-          <rect x="122" y="38" width="156" height="188" rx="4" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="122" y="38" width="156" height="188" rx="4" fill={`url(#grain-${species}-${modelType})`} />
-          <line x1="200" y1="46" x2="200" y2="184" stroke={spec.grainColor} strokeWidth="2.5" />
-          <line x1="128" y1="184" x2="272" y2="184" stroke={spec.grainColor} strokeWidth="2.5" />
-          <circle cx="190" cy="118" r="4" fill="#d4af7a" />
-          <circle cx="210" cy="118" r="4" fill="#d4af7a" />
-          <rect x="150" y="198" width="26" height="5" rx="2" fill="#d4af7a" />
-          <rect x="224" y="198" width="26" height="5" rx="2" fill="#d4af7a" />
+          <rect x="120" y="40" width="160" height="140" rx="3" fill={spec.grainColor} />
+          <rect x="135" y="55" width="130" height="112" rx="2" fill={`url(#grad-${species}-${modelType})`} />
+          <rect x="150" y="70" width="100" height="82" rx="2" fill={spec.baseColor} stroke={spec.grainColor} strokeWidth="3" />
+          <rect x="180" y="70" width="20" height="82" rx="2" fill={spec.grainColor} />
+          <rect x="135" y="170" width="130" height="10" rx="2" fill={spec.grainColor} />
         </g>
       )}
 
-      {modelType === 'shelf' && (
+      {modelType === 'custom-packaging' && (
         <g>
-          <rect x="128" y="42" width="12" height="184" rx="2" fill={`url(#grad-${species}-${modelType})`} />
-          <rect x="260" y="42" width="12" height="184" rx="2" fill={`url(#grad-${species}-${modelType})`} />
-          {[62, 108, 154, 200].map((y) => (
-            <rect
-              key={y}
-              x="126"
-              y={y}
-              width="148"
-              height="10"
-              rx="2"
-              fill={`url(#grad-${species}-${modelType})`}
-            />
-          ))}
+          <rect x="65" y="100" width="270" height="22" rx="4" fill={`url(#grad-${species}-${modelType})`} />
+          <rect x="85" y="130" width="230" height="8" fill={spec.grainColor} />
+          <rect x="95" y="140" width="210" height="8" fill={spec.grainColor} />
+          <rect x="105" y="150" width="190" height="8" fill={spec.grainColor} />
+          <rect x="115" y="160" width="170" height="8" fill={spec.grainColor} />
+          <rect x="125" y="170" width="150" height="8" fill={spec.grainColor} />
+          <line x1="65" y1="200" x2="335" y2="200" stroke={spec.grainColor} strokeWidth="2" strokeDasharray="8 4" />
+          <circle cx="130" cy="180" r="8" fill="#c79e65" />
+          <circle cx="270" cy="180" r="8" fill="#c79e65" />
         </g>
       )}
+
     </svg>
   );
 }

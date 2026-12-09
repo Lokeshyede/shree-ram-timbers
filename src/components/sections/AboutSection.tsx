@@ -35,27 +35,27 @@ export function AboutSection() {
             <div className="rounded-2xl border border-[#1a1a1a]/10 bg-white/92 p-4 sm:p-5 backdrop-blur-md shadow-[0_16px_45px_rgba(26,26,26,0.06)]">
               <p className="text-xs sm:text-sm leading-relaxed text-[#3d3832]">
                 <strong className="font-semibold text-[#1a1a1a]">SHREERAM TIMBERS</strong>{' '}
-                highlights natural wood where raw forest logs reveal grain geometry and section cleanly
-                into architectural planks.
+                processes natural wood where raw forest logs reveal grain geometry and section cleanly
+                into structural planks for industrial packaging, door frames, and architectural applications.
               </p>
 
               <div className="mt-3 grid grid-cols-3 gap-2.5 border-t border-[#1a1a1a]/10 pt-3">
                 <div>
                   <span className="block font-display text-base sm:text-lg font-medium text-[#54351f]">Grain</span>
                   <span className="block text-[11px] leading-tight text-[#5a544c]">
-                    Aligned figure
+                    Aligned structural figure
                   </span>
                 </div>
                 <div>
                   <span className="block font-display text-base sm:text-lg font-medium text-[#54351f]">Form</span>
                   <span className="block text-[11px] leading-tight text-[#5a544c]">
-                    Plank sections
+                    Precision sections
                   </span>
                 </div>
                 <div>
-                  <span className="block font-display text-base sm:text-lg font-medium text-[#54351f]">Finish</span>
+                  <span className="block font-display text-base sm:text-lg font-medium text-[#54351f]">Function</span>
                   <span className="block text-[11px] leading-tight text-[#5a544c]">
-                    Tactile clarity
+                    Industrial reliability
                   </span>
                 </div>
               </div>
@@ -100,14 +100,14 @@ export function AboutSection() {
                 <p className={`leading-relaxed text-[#3d3832] ${isLandscapeCompact ? 'mt-2 text-xs' : 'mt-5 text-sm xl:text-base'}`}>
                   <strong className="font-semibold text-[#1a1a1a]">SHREERAM TIMBERS</strong>{' '}
                   brings focus to the enduring character of natural wood—where raw forest logs
-                  reveal their internal grain geometry, warm tonal variation, and architectural
-                  potential.
+                  reveal their internal grain geometry, warm tonal variation, and structural
+                  potential for industrial and architectural applications.
                 </p>
                 {!isLandscapeCompact && (
                   <p className="mt-4 text-sm xl:text-base leading-relaxed text-[#5a544c]">
-                    From thoughtfully sectioned timber cants and seasoned planks to bespoke
-                    interior concepts, each piece celebrates natural grain alignment, tactile
-                    finish, and honest structural form.
+                    From thoughtfully sectioned timber cants and seasoned planks to precision
+                    door frames and industrial packaging solutions, each piece celebrates natural
+                    grain alignment, structural integrity, and honest functional form.
                   </p>
                 )}
               </EditorialReveal>
@@ -124,13 +124,13 @@ export function AboutSection() {
                     <div>
                       <span className="block font-display text-xl font-medium text-[#54351f]">Form</span>
                       <span className="mt-1 block text-xs text-[#5a544c]">
-                        Architectural plank sections
+                        Precision plank sections
                       </span>
                     </div>
                     <div>
-                      <span className="block font-display text-xl font-medium text-[#54351f]">Finish</span>
+                      <span className="block font-display text-xl font-medium text-[#54351f]">Function</span>
                       <span className="mt-1 block text-xs text-[#5a544c]">
-                        Warm tactile clarity
+                        Industrial & architectural reliability
                       </span>
                     </div>
                   </div>

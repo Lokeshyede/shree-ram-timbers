@@ -21,17 +21,17 @@ export function HeroSection() {
           <div className="inline-flex items-center gap-2 rounded-full border border-[#1a1a1a]/10 bg-white/90 px-3.5 py-1 backdrop-blur-md shadow-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-[#a67c52]" />
             <span className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[#54351f]">
-              01 · Raw Timber Showroom
+              01 · Raw Timber Showcase
             </span>
           </div>
 
           <h1 className="mt-2.5 font-display text-[clamp(2rem,8.5vw,3.4rem)] font-medium leading-[0.98] tracking-tight text-[#1a1a1a]">
-            From Nature to{' '}
-            <span className="italic text-[#a67c52]">Masterpiece.</span>
+            Strong Foundations.{' '}
+            <span className="italic text-[#a67c52]">Reliable Solutions.</span>
           </h1>
 
           <p className="mt-1.5 text-xs sm:text-base font-normal tracking-wide text-[#3d3832]">
-            Premium Timber. Timeless Craftsmanship.
+            Quality Timber. Precision Craftsmanship. Reliable Packaging.
           </p>
         </div>
 
@@ -44,8 +44,7 @@ export function HeroSection() {
         {/* Bottom Zone: Description, CTAs & Scroll Cue below the 3D Scene */}
         <div className="mx-auto w-full max-w-2xl pointer-events-auto space-y-3">
           <p className="rounded-2xl border border-[#1a1a1a]/8 bg-white/94 px-3.5 py-2 text-[11px] sm:text-sm text-[#4a453e] leading-relaxed backdrop-blur-md shadow-xs">
-            Scroll to watch raw forest timber section into planks and seamlessly
-            assemble into tables, seating, doors, beds, and cabinetry.
+            Scroll to watch raw timber transform into industrial wooden packaging boxes, crates, pallets, and precision door frames.
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -107,7 +106,7 @@ export function HeroSection() {
             <div className="inline-flex items-center gap-2.5 rounded-full border border-[#1a1a1a]/10 bg-white/88 px-4 py-1.5 backdrop-blur-md shadow-xs mb-4 sm:mb-6">
               <span className="h-1.5 w-1.5 rounded-full bg-[#a67c52]" />
               <span className="font-mono-tech text-[11px] tracking-[0.24em] uppercase text-[#54351f]">
-                01 · Raw Timber Showroom
+                01 · Raw Timber Showcase
               </span>
             </div>
           </EditorialReveal>
@@ -120,8 +119,8 @@ export function HeroSection() {
                   : 'text-5xl sm:text-6xl lg:text-[4.4rem] xl:text-[5.25rem]'
               }`}
             >
-              From Nature to{' '}
-              <span className="italic text-[#a67c52]">Masterpiece.</span>
+              Strong Foundations.{' '}
+              <span className="italic text-[#a67c52]">Reliable Solutions.</span>
             </h1>
           </EditorialReveal>
 
@@ -131,12 +130,11 @@ export function HeroSection() {
                 isLandscapeCompact ? 'mt-2 text-sm' : 'mt-5 text-lg xl:text-2xl'
               }`}
             >
-              Premium Timber. Timeless Craftsmanship.
+              Quality Timber. Precision Craftsmanship. Reliable Packaging.
             </p>
             {!isLandscapeCompact && (
               <p className="mt-3 text-sm xl:text-base text-[#5a544c] max-w-lg leading-relaxed rounded-2xl bg-white/80 px-3.5 py-2.5 backdrop-blur-xs -ml-3.5">
-                Scroll to witness raw forest timber section into architectural planks and
-                continuously assemble into tables, seating, doors, beds, and bespoke cabinetry.
+                Scroll to witness raw timber section into planks and continuously assemble into industrial packaging boxes, crates, pallets, and precision door frames.
               </p>
             )}
           </EditorialReveal>

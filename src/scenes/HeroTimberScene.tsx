@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TimberLog } from '../models/TimberLog';
 import { WoodPlank } from '../models/WoodPlank';
-import { easeInOutCubic, lerp, rangeProgress } from '../animations/assemblyTimeline';
+import { smoothStep, elasticSettle } from '../animations/assemblyTimeline';
 import type { SceneWeightEnvelope } from '../animations/transformationTimeline';
 import { timelineState } from '../animations/scrollController';
 
@@ -31,8 +31,6 @@ export function HeroTimberScene({ envelopeRef }: HeroTimberSceneProps) {
     if (!groupRef.current.visible) return;
 
     const p = env.localProgress;
-    // 0.00..0.06 gentle settled presentation -> 0.06..0.90 scroll-driven separation & architectural grain turn -> 0.90..1.00 exit taper
-    const scrollBreak = easeInOutCubic(rangeProgress(p, 0.04, 0.9));
     const exitScale = Math.max(0.001, env.scale);
     const sp = timelineState.explodeSpreadScale;
 
@@ -42,18 +40,36 @@ export function HeroTimberScene({ envelopeRef }: HeroTimberSceneProps) {
     itemsRef.current.forEach((item, idx) => {
       if (!item) return;
       const cfg = HERO_ITEMS[idx];
-      const arcLift = Math.sin(scrollBreak * Math.PI) * (idx % 2 === 0 ? 0.16 : -0.1);
+      
+      // Staggered timing per item
+      const itemDelay = idx * 0.03;
+      const localP = Math.max(0, p - itemDelay);
+      
+      const separationProg = elasticSettle(smoothStep(0.10 + itemDelay, 0.65 + itemDelay, localP), 0.15, 3);
+      const rotationProg = smoothStep(0.35 + itemDelay, 0.85 + itemDelay, localP);
+      const exitProg = smoothStep(0.85, 1.0, p);
 
-      item.position.set(
-        lerp(cfg.pos[0] * sp, cfg.scatter[0] * sp, scrollBreak),
-        lerp(cfg.pos[1], cfg.scatter[1], scrollBreak) + arcLift,
-        lerp(cfg.pos[2], cfg.scatter[2], scrollBreak)
-      );
-      item.rotation.set(
-        cfg.rot[0] + scrollBreak * (idx % 2 === 0 ? 0.42 : -0.35),
-        cfg.rot[1] + scrollBreak * (idx % 2 === 0 ? 0.72 : -0.68),
-        cfg.rot[2] + scrollBreak * 0.3
-      );
+      // Base positions
+      const settledPos = new THREE.Vector3(...cfg.pos);
+      const scatteredPos = new THREE.Vector3(...cfg.scatter).multiplyScalar(sp);
+      const settledRot = new THREE.Euler(...cfg.rot);
+
+      // Position: settled -> scattered with arc
+      const arcHeight = Math.sin(separationProg * Math.PI) * (idx % 2 === 0 ? 0.25 : -0.18);
+      const currentPos = new THREE.Vector3().lerpVectors(settledPos.clone().multiplyScalar(sp), scatteredPos, separationProg);
+      currentPos.y += arcHeight;
+
+      // Rotation: gentle grain reveal
+      const rotX = settledRot.x + rotationProg * (idx % 2 === 0 ? 0.5 : -0.4);
+      const rotY = settledRot.y + rotationProg * (idx % 2 === 0 ? 0.8 : -0.75);
+      const rotZ = settledRot.z + rotationProg * 0.35;
+
+      // Exit: continue outward
+      const finalPos = currentPos.lerp(scatteredPos.clone().multiplyScalar(1.3), exitProg);
+      finalPos.y += exitProg * (idx % 2 === 0 ? 0.3 : -0.2);
+
+      item.position.copy(finalPos);
+      item.rotation.set(rotX, rotY, rotZ);
     });
   });
 
